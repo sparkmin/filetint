@@ -1,6 +1,13 @@
 # FileTint
 
-FileTint colours the rows of matching files and folders in Windows File Explorer.
+https://github.com/user-attachments/assets/ceb2a065-0d6b-4e84-9ab5-e2deb0d0d0f8
+
+FileTint colours the rows of matching files and folders in Windows File Explorer. The video is drawn; this is a real File
+Explorer window with three rules:
+
+![File Explorer on Windows 11 showing a project folder: .claude is orange, .env is pink, AGENTS.md and CLAUDE.md are yellow](docs/explorer.png)
+
+<sub>Screenshot of File Explorer in Microsoft Windows 11. Used with permission from Microsoft.</sub>
 
 ## What it does
 
@@ -111,3 +118,5 @@ FileTint colours the rows of matching files and folders in Windows File Explorer
   carries parts of the Microsoft Visual C++ runtime, which are under Microsoft's terms (`THIRD-PARTY-NOTICES.md`).
 - If you distribute built binaries, include `LICENSE`, `THIRD-PARTY-NOTICES.md` and `DOTNET-THIRD-PARTY-NOTICES.txt`
   with them. The setup carries all three and installs them.
+- Microsoft, OneDrive and Windows are trademarks of the Microsoft group of companies. FileTint is an independent
+  project and is not affiliated with or endorsed by Microsoft.
