@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The settings app: WPF on .NET 10, published as one self-contained exe (build.ps1), so no .NET install is needed. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>FileTint.Settings</AssemblyName>
+    <RootNamespace>FileTintSettings</RootNamespace>
+    <Nullable>disable</Nullable>
+    <!-- ThemeMode (Windows 11 look that follows the light or dark theme) is marked experimental -->
+    <NoWarn>WPF0001</NoWarn>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- the screen is in the languages of ..\strings\*.json (en;ja;ko from en.json, ja.json, ko.json): other languages'
+         framework strings are left out -->
+    <!-- unescaped: a property function's result comes escaped, its ; not a list's -->
+    <SatelliteResourceLanguages>$([MSBuild]::Unescape($([System.Text.RegularExpressions.Regex]::Replace($([System.String]::Join(';',$([System.IO.Directory]::GetFiles('$(MSBuildThisFileDirectory)..\strings','*.json')))),'[^;]*[\\/]([^\\/;]+)\.json','$1'))))</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <!-- the screen text of each language, inside the app, read by T (Text.cs); build.ps1 checks it first -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\strings\*.json" LogicalName="FileTintSettings.Strings.%(Filename).json" />
+  </ItemGroup>
+  <!-- the notices of the .NET runtime inside the exe, from the very pack it was built with, for the setup to carry -->
+  <Target Name="RuntimeNotices" AfterTargets="Publish">
+    <ItemGroup><NoticesPack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" /></ItemGroup>
+    <Copy SourceFiles="@(NoticesPack->'%(PackageDirectory)\THIRD-PARTY-NOTICES.TXT')" DestinationFiles="$(PublishDir)DOTNET-THIRD-PARTY-NOTICES.txt" />
+  </Target>
+</Project>

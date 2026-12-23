@@ -1,0 +1,16 @@
+# build outputs
+*.exe
+*.dll
+*.obj
+*.exp
+*.lib
+# .NET build folders of the settings app
+bin/
+obj/
+publish/
+# the .NET runtime's notices, put beside the settings app by its build
+settings/DOTNET-THIRD-PARTY-NOTICES.txt
+# left by the workspace copy script
+.filetint-public
+# made by explorer\strings.ps1 at each build
+explorer/menu-strings.h
