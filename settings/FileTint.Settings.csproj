@@ -6,6 +6,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>FileTint.Settings</AssemblyName>
     <RootNamespace>FileTintSettings</RootNamespace>
+    <ApplicationIcon>FileTint.ico</ApplicationIcon>
     <Nullable>disable</Nullable>
     <!-- ThemeMode (Windows 11 look that follows the light or dark theme) is marked experimental -->
     <NoWarn>WPF0001</NoWarn>

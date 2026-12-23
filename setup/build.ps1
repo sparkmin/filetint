@@ -7,16 +7,17 @@ param(
  [string]$License=(Join-Path (Split-Path $PSScriptRoot) 'LICENSE'),
  [string]$Notices=(Join-Path (Split-Path $PSScriptRoot) 'THIRD-PARTY-NOTICES.md'),
  [string]$DotnetNotices=(Join-Path (Split-Path $PSScriptRoot) 'settings\DOTNET-THIRD-PARTY-NOTICES.txt'),
+ [string]$Icon=(Join-Path (Split-Path $PSScriptRoot) 'settings\FileTint.ico'),
  [string]$Strings=(Join-Path (Split-Path $PSScriptRoot) 'strings'),
  [string]$Out=(Join-Path $PSScriptRoot 'FileTint-Setup.exe'))
 $ErrorActionPreference='Stop'
-foreach($f in $Dll,$Settings,$License,$Notices,$DotnetNotices,$Strings){if(!(Test-Path $f)){throw "Missing $f"}}
+foreach($f in $Dll,$Settings,$License,$Notices,$DotnetNotices,$Icon,$Strings){if(!(Test-Path $f)){throw "Missing $f"}}
 & (Join-Path $Strings 'check.ps1') -Strings $Strings
 $words=@(Get-ChildItem (Join-Path $Strings '*.json') | ForEach-Object {"/resource:$($_.FullName),Strings.$($_.Name)"})
 $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 Push-Location $PSScriptRoot
 try{
- & "$fx\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 "/out:$Out" /win32manifest:setup.manifest `
+ & "$fx\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 "/out:$Out" /win32manifest:setup.manifest "/win32icon:$Icon" `
   "/resource:$Dll,FileTint.dll" "/resource:$Settings,FileTint.Settings.exe" "/resource:$License,LICENSE.txt" "/resource:$Notices,THIRD-PARTY-NOTICES.md" `
   "/resource:$DotnetNotices,DOTNET-THIRD-PARTY-NOTICES.txt" @words `
   "/r:$fx\WPF\PresentationFramework.dll" "/r:$fx\WPF\PresentationCore.dll" "/r:$fx\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Web.Extensions.dll Setup.cs
