@@ -1,6 +1,6 @@
 # FileTint
 
-https://github.com/user-attachments/assets/ceb2a065-0d6b-4e84-9ab5-e2deb0d0d0f8
+https://github.com/user-attachments/assets/91bb1bb3-d8c6-4cbf-8543-bb55835a0fbf
 
 FileTint colours the rows of matching files and folders in Windows File Explorer. The video is drawn; this is a real File
 Explorer window with three rules:
