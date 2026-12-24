@@ -1,31 +1,31 @@
-# Background and text colour guidance: design notes
+# Background and text color guidance: design notes
 
 - Written: 2026-12-01
 - Status: on 2026-12-01 the project owner changed the direction (see "Decision" right below). The same day the
   settings app (`settings/Window.xaml`, `settings/Settings.cs`) got the new picker. Screens:
   `color-guidance/picker-1-hsv.png`, `picker-2-hct.png`, `picker-3-text.png`, and `picker-4-keyboard.png` for keyboard
-  use. Also the same day, the Explorer DLL started to apply the rule's text colour (TextColor) to every column of a
-  coloured row. The four screenshots were taken again on 2026-12-18 and show the English settings app of that day
+  use. Also the same day, the Explorer DLL started to apply the rule's text color (TextColor) to every column of a
+  colored row. The four screenshots were taken again on 2026-12-24 and show the English settings app of that day
   (see "Later changes"), not the first build.
 - Later changes (state on 2026-12-18):
   - The settings app is now WPF on .NET 10, in English, Korean and Japanese. The picker is the same ring and square
-    with the HSV/HCT switch. It edits whichever colour is selected: the row background, the text colour, or, with a
-    gradient, the end colour; each also for the dark theme when "Use different colors" is on.
-  - On 2026-12-16 a line above the ring started to name the colour being edited ("Editing", its swatch, then for
-    example "Light theme · Text color"), and that colour's line among the colour fields got a faint accent mark.
-  - On 2026-12-10 the project owner chose to add a low-contrast warning. Under the colour preview, when the text has
+    with the HSV/HCT switch. It edits whichever color is selected: the row background, the text color, or, with a
+    gradient, the end color; each also for the dark theme when "Use different colors" is on.
+  - On 2026-12-16 a line above the ring started to name the color being edited ("Editing", its swatch, then for
+    example "Light theme · Text color"), and that color's line among the color fields got a faint accent mark.
+  - On 2026-12-10 the project owner chose to add a low-contrast warning. Under the color preview, when the text has
     less than 3:1 contrast against the row (at any point along a gradient) in either theme, a warning appears with a
     link that sets black or white text, whichever reads better. The picker itself still shows no recommendations or
-    contrast lines. A new rule starts with black text on the default colour.
-- Original goal: let the user pick the background colour and the text colour separately, and when one of them is
-  set, show the range of colours for the other that read well and go well with it. The "show the range" part was
+    contrast lines. A new rule starts with black text on the default color.
+- Original goal: let the user pick the background color and the text color separately, and when one of them is
+  set, show the range of colors for the other that read well and go well with it. The "show the range" part was
   dropped by the decision.
 
 ## Decision (2026-12-01)
 
 **The picker is a ring and a square with no recommendations. The user chooses freely.**
 
-- **Dropped:** recommended colours, guide lines (including the 3:1, 4.5:1 and 7:1 contrast lines), a "taste" area,
+- **Dropped:** recommended colors, guide lines (including the 3:1, 4.5:1 and 7:1 contrast lines), a "taste" area,
   and harmony grades. There was no warning for low contrast either (one was added on 2026-12-10; see "Later changes"
   above).
 - **Picker:** a switch at the top chooses **HSV** or **HCT**.
@@ -33,20 +33,20 @@
     is always full.
   - HCT: the ring is CAM16 hue (default viewing conditions); the square has chroma C (0–120) across and tone T
     (0–100, CIELAB L*) up. Cells that the screen (sRGB) cannot show are drawn as a checkerboard.
-  - Switching the mode keeps the chosen colour and only moves the markers to its coordinates in the other space.
-- **What it edits:** the same picker edits either "Row background" or "Text colour", whichever is selected. Both
+  - Switching the mode keeps the chosen color and only moves the markers to its coordinates in the other space.
+- **What it edits:** the same picker edits either "Row background" or "Text color", whichever is selected. Both
   boxes also accept a typed `#RRGGBB`.
-- **Preview:** the coloured row is shown in a light-theme list and a dark-theme list side by side.
-- **Windows common colour dialog:** replaced by this picker (the common dialog cannot hold a ring and square or HCT).
+- **Preview:** the colored row is shown in a light-theme list and a dark-theme list side by side.
+- **Windows common color dialog:** replaced by this picker (the common dialog cannot hold a ring and square or HCT).
 - The expected look (ring + square, HSV/HCT switch, preview) was sketched and confirmed before it was built.
 
 **Why**
 
-- The project owner rated 160 combinations by hand (round 1: 18 backgrounds × 5 text colours; round 2: 10 light
-  fills × 7 vivid text colours).
+- The project owner rated 160 combinations by hand (round 1: 18 backgrounds × 5 text colors; round 2: 10 light
+  fills × 7 vivid text colors).
 - Every rule in sections 2–4 below disagreed with those ratings.
   - The Material 3 approach (same hue, chroma 36): 0 of 10 light fills liked.
-  - Tint and shade tables, and colours right at the 4.5:1 boundary: all disliked.
+  - Tint and shade tables, and colors right at the 4.5:1 boundary: all disliked.
   - A taste formula fitted to the ratings (chroma 55, 7:1) matched 149 of 160, but its actual recommendations were
     rated "not good".
 - So recommendations were removed and the choice was left to the user. The rest of this document is kept as the
@@ -54,28 +54,28 @@
 - Source marks
   - [full text]: the W3C text was read and checked
   - [partly read] / [abstract]: the part of a paper that was actually read
-  - [secondary]: as summarised by another paper
+  - [secondary]: as summarized by another paper
   - (unverified): could not be read
 - Check scripts: the `color-guidance/` folder next to this document (see "Recompute" below)
 
-## 1. How colours were picked before this change
+## 1. How colors were picked before this change
 
 ### Facts from the code (settings app and DLL before the picker)
 
 | Item | What it was | Basis |
 |---|---|---|
-| Value the user sets | Only "row background". There was no text colour setting | `Window.xaml` |
-| Input | A `#RRGGBB` box (regex check, at most 7 characters) and a "Pick colour" button | `Settings.cs`, `Window.xaml` |
-| Colour window | The Windows common `ColorDialog` in full mode. The chosen R, G and B bytes become hex | `Settings.cs` |
-| Range | 24-bit sRGB, 16,777,216 colours. No alpha (transparency) | same |
-| Default colour | `#FFDB6E`. The automatic tests used `#B6EADA` | `Settings.cs` |
+| Value the user sets | Only "row background". There was no text color setting | `Window.xaml` |
+| Input | A `#RRGGBB` box (regex check, at most 7 characters) and a "Pick color" button | `Settings.cs`, `Window.xaml` |
+| Color window | The Windows common `ColorDialog` in full mode. The chosen R, G and B bytes become hex | `Settings.cs` |
+| Range | 24-bit sRGB, 16,777,216 colors. No alpha (transparency) | same |
+| Default color | `#FFDB6E`. The automatic tests used `#B6EADA` | `Settings.cs` |
 | Storage | `Color=` in `%LOCALAPPDATA%\FileTint\rules.ini` | `Settings.cs` |
 | Painting | The DLL accepts only `#` and 6 hex digits and fixes alpha at 0xFF, so the fill is fully opaque. There is no background image or translucency | `explorer/command.cpp` |
-| Text colour | Explorer's theme colour as it is (measured values below) | measured in Windows Sandbox |
-| Text size and weight | At 100% scaling the glyphs are 12 px high, the coloured band 24 px and the row pitch 28 px. Normal weight | measured on screenshots |
-| Final background | A coloured row shows its fill colour, not the selection colour, even while selected | measured in Windows Sandbox (89% of the row) |
+| Text color | Explorer's theme color as it is (measured values below) | measured in Windows Sandbox |
+| Text size and weight | At 100% scaling the glyphs are 12 px high, the colored band 24 px and the row pitch 28 px. Normal weight | measured on screenshots |
+| Final background | A colored row shows its fill color, not the selection color, even while selected | measured in Windows Sandbox (89% of the row) |
 
-Measured theme text colours:
+Measured theme text colors:
 
 | Theme | Name column | Date column | List background |
 |---|---|---|---|
@@ -87,13 +87,13 @@ Measured theme text colours:
 - The font is taken to be Segoe UI and Malgun Gothic at 9 pt. This agrees with the screen measurements, but the font
   names were not checked.
 - The background on mouse hover was not checked.
-- A future text colour applies to every column of a coloured row (name, date, type, size). Calling
-  `SetForegroundColor` on each column cell inside the row worked in a test build. At that time the text colour went
+- A future text color applies to every column of a colored row (name, date, type, size). Calling
+  `SetForegroundColor` on each column cell inside the row worked in a test build. At that time the text color went
   missing after an open window was switched from the dark to the light theme, and the cause was not yet known (see
   "Open questions").
 - At 125% or 150% display scaling the text is still about 9 pt, so it counts as "normal text".
 
-## 2. Finding the range for the other colour when one is fixed
+## 2. Finding the range for the other color when one is fixed
 
 ### Criteria
 
@@ -113,23 +113,23 @@ Measured theme text colours:
 
 ### Background fixed → suggest text; text fixed → suggest background
 
-The contrast formula is symmetric, so both directions use the same formula. If the fixed colour has luminance F, the
-other colour's luminance L must satisfy one of:
+The contrast formula is symmetric, so both directions use the same formula. If the fixed color has luminance F, the
+other color's luminance L must satisfy one of:
 
 - darker side: L ≤ (F + 0.05) / 4.5 − 0.05
 - lighter side: L ≥ 4.5 × (F + 0.05) − 0.05
 
 Only two things depend on the direction: which side to suggest first when both work (section 3: dark text on a light
-background), and which colour the hue comes from.
+background), and which color the hue comes from.
 
 ### Does the range split in two at mid luminance? Yes
 
 - The darker side exists only when F ≥ 0.175, and the lighter side only when F ≤ 0.18333. So when F is
   **0.175–0.18333**, both sides work.
-  - The only greys in that band are `#757575` and `#767676`. The saturated `#0078D4` is in it too.
-  - Both sides are very narrow there. For `#767676`, of the 16.77 million colours only 1,457 pass on the dark side
+  - The only grays in that band are `#757575` and `#767676`. The saturated `#0078D4` is in it too.
+  - Both sides are very narrow there. For `#767676`, of the 16.77 million colors only 1,457 pass on the dark side
     and 60 on the light side.
-- The two bands overlap, so for any fixed colour some other colour passes 4.5:1 (black or white always does).
+- The two bands overlap, so for any fixed color some other color passes 4.5:1 (black or white always does).
 
 By level:
 
@@ -142,10 +142,10 @@ By level:
 ### What exactly the "recommended range" is in the picker
 
 - The user can make 16,777,216 `#RRGGBB` values. The recommended range is every one of them whose contrast with the
-  fixed colour, computed from the 8-bit values as they are, is ≥ 4.5.
+  fixed color, computed from the 8-bit values as they are, is ≥ 4.5.
 - WCAG luminance uses the same coefficients as CIE Y of sRGB, and CIELAB lightness L* depends on Y alone. So the set
   is described by one or two thresholds, "L* ≤ a or L* ≥ b". **The thresholds do not depend on hue or chroma.**
-  - In all 8 cases this matched the full set of 16.77 million colours with zero mismatches (`lstar_check.py`). L*
+  - In all 8 cases this matched the full set of 16.77 million colors with zero mismatches (`lstar_check.py`). L*
     must be computed from the same Y as WCAG.
   - What hue and chroma change is only which L* range sRGB can show at that hue and chroma.
 - The `ColorDialog` used then shows HLS (0–239, 0–240, 0–240). On its Lum axis the thresholds move with H and S.
@@ -155,69 +155,69 @@ By level:
 - The Windows common dialog cannot draw these ranges. Showing guidance needs our own picker with an L* axis. The common
   dialog would stay as the "free choice".
 
-## 3. Which passing colour to suggest first
+## 3. Which passing color to suggest first
 
 ### What research supports
 
 - **Hue similarity.** The more similar the hues, the higher both harmony and preference ratings of the pair. Pairs
-  with a large hue difference, such as complementary colours, were not rated harmonious. Preference depended more on
+  with a large hue difference, such as complementary colors, were not rated harmonious. Preference depended more on
   lightness contrast.
   - Basis: 48 people; a 100 px square on a 300 px square on screen. ([Schloss & Palmer 2011][sp11] [partly read])
-- **Small figures go the other way.** In the same paper, preference for "a figure colour on a background" rose with
+- **Small figures go the other way.** In the same paper, preference for "a figure color on a background" rose with
   the hue difference from the background. ([Schloss & Palmer 2011][sp11] [partly read])
 - **Common principles of harmony.** A harmony model built from data from 12 regions found these common principles:
   hue similarity, chroma similarity, lightness difference and high lightness. ([Ou et al. 2018][ou18] [abstract])
-  - The two-colour harmony model was built from 1,431 pairs of 54 colours chosen in CIELAB, shown on a grey
+  - The two-color harmony model was built from 1,431 pairs of 54 colors chosen in CIELAB, shown on a gray
     background. ([Ou & Luo 2006][ou06] [abstract])
 - **Chroma.** "Pale, low-chroma pairs are more harmonious, while preferred pairs tend to be saturated and dark."
   ([Schloss & Palmer 2011][sp11], seen in a summary, low confidence)
-  - One view is that colour preference comes from how much people like the things associated with the colour.
-    ([Palmer & Schloss 2010][ps10] [abstract]) "People prefer saturated colours" was only seen as a [secondary]
+  - One view is that color preference comes from how much people like the things associated with the color.
+    ([Palmer & Schloss 2010][ps10] [abstract]) "People prefer saturated colors" was only seen as a [secondary]
     citation.
-- **Achromatic colours.** Their effect on harmony was not found in the sources read (unverified).
+- **Achromatic colors.** Their effect on harmony was not found in the sources read (unverified).
 - **Legibility and aesthetics.** In a study of text and background combinations, higher contrast read better, while
-  aesthetic ratings followed preferred colours (such as blue) and moved independently of contrast.
+  aesthetic ratings followed preferred colors (such as blue) and moved independently of contrast.
   ([Hall & Hanna 2004][hh04] [abstract], 136 people)
 - **Polarity.** Dark text on a light background read better at every age. ([Piepenbrock et al. 2013][pi13]
   [abstract])
-- **Luminance contrast.** Low-vision readers read well only with luminance contrast, not with colour contrast.
+- **Luminance contrast.** Low-vision readers read well only with luminance contrast, not with color contrast.
   ([Legge et al. 1990][le90] [abstract])
 - Humar et al. 2008 (`10.1016/j.ergon.2008.03.004`) was not used as a basis because its abstract could not be
   obtained.
 
 ### How far this applies to small text on a large background
 
-- The stimuli in harmony studies are solid colour fields. Our text is 12 px high with thin strokes, and in the name
+- The stimuli in harmony studies are solid color fields. Our text is 12 px high with thin strokes, and in the name
   column the ink covers about 8% of the area (measured).
-- So two-colour harmony results apply mainly to "row background against list background" and to the overall
-  impression. They apply only weakly to the text colour.
-- And preference for small figures went the other way (towards hue contrast). For the text colour, luminance contrast
+- So two-color harmony results apply mainly to "row background against list background" and to the overall
+  impression. They apply only weakly to the text color.
+- And preference for small figures went the other way (towards hue contrast). For the text color, luminance contrast
   comes first. ([Legge et al. 1990][le90], [Hall & Hanna 2004][hh04])
 
 ### Rules the product would set (research does not set them directly)
 
-Keeping the hue is about respecting the colour the user chose, not about harmony research. The suggestion order:
+Keeping the hue is about respecting the color the user chose, not about harmony research. The suggestion order:
 
-1. If the other colour the user chose passes 4.5:1, keep it.
+1. If the other color the user chose passes 4.5:1, keep it.
 2. Keep its hue and chroma and move only its lightness (L*) to the nearest passing value.
 3. Lower the chroma step by step at the same hue.
-4. Change to an achromatic colour. At 4.5:1 this is always possible.
+4. Change to an achromatic color. At 4.5:1 this is always possible.
 
 Within each step, aim for 7:1 first, then 4.5:1. When both sides work, suggest dark text on a light background.
 ([Piepenbrock et al. 2013][pi13])
 
-## 4. Checked with real colours
+## 4. Checked with real colors
 
-Verdicts use unrounded values. "Δh" is the hue-angle difference from the reference colour.
+Verdicts use unrounded values. "Δh" is the hue-angle difference from the reference color.
 
-| Case | Fixed colour | Recommended range for the other colour (L*) | Representative | Contrast | Verdict | Why it comes first |
+| Case | Fixed color | Recommended range for the other color (L*) | Representative | Contrast | Verdict | Why it comes first |
 |---|---|---|---|---|---|---|
-| Default background (light) | background `#FFDB6E` | ≤ 41.76 (dark side only, 3,963,729 colours) | `#766000` | 4.5332 | AA | Same hue as the background (Δh 0.4°), 85% of the chroma kept. Full chroma is outside sRGB at that lightness |
+| Default background (light) | background `#FFDB6E` | ≤ 41.76 (dark side only, 3,963,729 colors) | `#766000` | 4.5332 | AA | Same hue as the background (Δh 0.4°), 85% of the chroma kept. Full chroma is outside sRGB at that lightness |
 | Test fill (light) | background `#B6EADA` | ≤ 42.04 | `#1E4F42` | 7.0021 | AAA | Reaches 7:1 with the same hue and chroma |
 | Dark background | background `#1F5F4F` | ≥ 80.84 (light side only) | `#95D6C2` | 4.5140 | AA | Same hue and chroma kept (white gives 7.4785) |
-| Mid grey | background `#767676` | ≤ 1.24 or ≥ 99.62 (1,457 + 60 colours) | `#040404` | 4.5137 | AA | Both sides work, so the dark-text side (white also passes at 4.5422) |
+| Mid gray | background `#767676` | ≤ 1.24 or ≥ 99.62 (1,457 + 60 colors) | `#040404` | 4.5137 | AA | Both sides work, so the dark-text side (white also passes at 4.5422) |
 | Saturated red | background `#FF0000` | ≤ 7.55 | `#24120C` | 4.5010 | AA (boundary) | The red hue is kept (Δh 2.6°) with only 10% of the chroma left. For a margin, black gives 5.2520 |
-| Saturated blue | background `#0078D4` | ≤ 1.38 or ≥ 99.74 (1,870 + 27 colours) | `#000511` | 4.5031 | AA (boundary) | Both sides work. White also passes at 4.5285 |
+| Saturated blue | background `#0078D4` | ≤ 1.38 or ≥ 99.74 (1,870 + 27 colors) | `#000511` | 4.5031 | AA (boundary) | Both sides work. White also passes at 4.5285 |
 | Text first | text `#FFFFFF`, hue from background `#FFDB6E` | ≤ 49.90 | background `#8C741C` | 4.5356 | AA | The yellow the user chose (Δh 0.2°), 85% of the chroma kept, only the lightness lowered |
 | Text first | text `#C62828` | ≥ 91.25 | background `#F5E2DE` | 4.5019 | AA (boundary) | Follows the text hue |
 | No-rounding example | `#777777` / `#FFFFFF` | — | — | 4.478089 | **fails** | Rounds to 4.5 but does not pass |
@@ -235,7 +235,7 @@ contrast(a, b) = (max(Y(a),Y(b))+0.05) / (min(Y(a),Y(b))+0.05)  // G18, not roun
 guide(fixed, fixedIsBackground, partner):
   r = contrast(fixed, partner)
   level = r>=AAA ? "AAA" : r>=AA ? "meets AA" : "fails"   // shown rounded down (4.499 -> 4.49)
-  seed = partner or fixed                         // without a partner yet, take the fixed colour's hue
+  seed = partner or fixed                         // without a partner yet, take the fixed color's hue
   (L0, C0, h0) = LCh(seed)                        // L* computed from the WCAG Y
   for k in [1, .85, .7, .55, .4, .25, .1, 0]:      // lower the chroma a little at a time, 0 = achromatic
     for t in [AAA, AA]:
@@ -245,7 +245,7 @@ guide(fixed, fixedIsBackground, partner):
         pick = in that side, the one with the smallest |L - L0|
         harmony = k==1 ? "hue kept" : k>0 ? "chroma lowered" : "achromatic"
         return (level, pick, harmony, contrast(fixed, pick))
-  // the user can still apply any colour regardless of the suggestion (only a warning when it fails)
+  // the user can still apply any color regardless of the suggestion (only a warning when it fails)
 ```
 
 The screen would show two separate marks:
@@ -256,15 +256,15 @@ The screen would show two separate marks:
 ## Open questions
 
 - ~~Margin at the boundary.~~ No longer needed once recommendations were dropped.
-- **Marks other than colour.** If the fill is the only sign of "a file that matches the rule", it runs into WCAG
-  1.4.1, because information must not be conveyed by colour alone. ([1.4.1][u141] [full text])
+- **Marks other than color.** If the fill is the only sign of "a file that matches the rule", it runs into WCAG
+  1.4.1, because information must not be conveyed by color alone. ([1.4.1][u141] [full text])
   - The Understanding text for 1.4.11 says a state shown only by a changed background is outside 1.4.11 but does not
     pass 1.4.1. ([1.4.11][u1411] [full text])
-  - The default colour `#FFDB6E` has 1.35:1 against the white list background. Whether to add another mark (such as an
+  - The default color `#FFDB6E` has 1.35:1 against the white list background. Whether to add another mark (such as an
     icon) besides the fill is a separate decision.
-- **Text colour gap.** Before the text colour went into the real build, the cause of the text colour going missing
+- **Text color gap.** Before the text color went into the real build, the cause of the text color going missing
   after an open window switched from the dark to the light theme had to be found. Resolved later: Explorer re-creates
-  the column cells after a live theme switch and while scrolling, so the DLL reads the actual text colour back after
+  the column cells after a live theme switch and while scrolling, so the DLL reads the actual text color back after
   painting and sets it again only where it differs.
 
 ## Recompute
@@ -280,8 +280,8 @@ python -X utf8 docs\color-guidance\lstar_check.py
 ```
 
 - `contrast_design.py`: prints the two-sided ranges per level, and per case the recommended range, the number of
-  passing colours, the representative colour, the ColorDialog Lum ranges and the boundary checks.
-- `lstar_check.py`: checks over all 16.77 million colours that the passing set equals one or two L* thresholds.
+  passing colors, the representative color, the ColorDialog Lum ranges and the boundary checks.
+- `lstar_check.py`: checks over all 16.77 million colors that the passing set equals one or two L* thresholds.
 
 ## Sources
 

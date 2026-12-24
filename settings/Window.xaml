@@ -512,6 +512,8 @@
                     <TextBlock x:Name="NameNote" Style="{StaticResource Caption}" MaxWidth="396" HorizontalAlignment="Left" Margin="0,8,0,0"/>
                     <CheckBox x:Name="WithExt" Margin="0,12,0,0"/>
                     <TextBlock x:Name="WithExtNote" Style="{StaticResource Caption}" MaxWidth="368" HorizontalAlignment="Left" Margin="28,4,0,0"/>
+                    <CheckBox x:Name="MatchCase" Margin="0,12,0,0"/>
+                    <TextBlock x:Name="MatchCaseNote" Style="{StaticResource Caption}" MaxWidth="368" HorizontalAlignment="Left" Margin="28,4,0,0"/>
                   </StackPanel>
                   <CheckBox x:Name="UseExt" Grid.Row="2" VerticalAlignment="Top" Margin="0,0,0,12"/>
                   <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,12">

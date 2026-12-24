@@ -17,14 +17,15 @@ internal readonly record struct Site(string Folder,bool Subfolders);
 // Keys is what Save writes for them, and comparing it tells whether the editor differs from the saved rule.
 internal sealed class Rule {
     // Word: the names joined by '|' (no file name has it); any one of them is enough. Match 0: the name contains one,
-    // 1: starts with one, 2: is one. WithExt: the names are compared with the extension, not without.
+    // 1: starts with one, 2: is one. WithExt: the names are compared with the extension, not without. MatchCase: capital
+    // and small letters differ in them.
     public string Word="", Color="", Text="";
     // the colours in a dark theme: "" Dark for Color and Text there too; "" DarkText with Dark for the theme's text colour
     public string Dark="", DarkText="";
     // Gradient 1 across, 2 down (0 one colour): Color to End, and Dark to DarkEnd ("" with Dark: one colour there). End
     // and DarkEnd stay with the gradient off, for switching it on again
     public string End="", DarkEnd=""; public int Gradient;
-    public int Match; public bool WithExt;
+    public int Match; public bool WithExt, MatchCase;
     // Exts: extensions without the dot, joined by '|'. Kind 0: files and folders, 1: files only, 2: folders only
     public string Exts=""; public int Kind;
     // DateMode 0: modified within Days days; 1: before (more than Days days ago); 2: between Days and Days2 days ago
@@ -69,6 +70,7 @@ internal sealed class Rule {
         // when the choice differs from that
         if(Word.Length>0 && Match>0)b.Append(Match==1?"Match=start\r\n":"Match=exact\r\n");
         if(Word.Length>0 && WithExt!=Word.Contains('.'))b.Append("WithExtension="+(WithExt?"1":"0")+"\r\n");
+        if(Word.Length>0 && MatchCase)b.Append("MatchCase=1\r\n");
         if(Exts.Length>0)b.Append("Extensions="+Exts+"\r\n");
         if(Kind>0)b.Append("Kind="+(Kind==1?"file":"folder")+"\r\n");
         return b.ToString();
@@ -329,17 +331,18 @@ internal static class RulesFile {
         r.Excluded=skipped.ToArray();
         // Match start or exact (absent: contains), Kind file or folder (absent: both), WithExtension 0 or 1, as the
         // explorer helper reads them: a rule from before WithExtension compares a name with a dot (".pdf") with the
-        // extension, so the editor shows "Include the extension" on for it
-        string match=Read(file,section,"Match"),kind=Read(file,section,"Kind"),whole=Read(file,section,"WithExtension");
+        // extension, so the editor shows "Include the extension" on for it. MatchCase 0 or 1 (absent: 0)
+        string match=Read(file,section,"Match"),kind=Read(file,section,"Kind"),whole=Read(file,section,"WithExtension"),cased=Read(file,section,"MatchCase");
         r.Match=match=="start"?1:match=="exact"?2:0;
         r.Kind=kind=="file"?1:kind=="folder"?2:0;
         r.WithExt=whole.Length==0?r.Word.Contains('.'):whole=="1";
+        r.MatchCase=cased=="1";
         // extensions as the helper reads them: without leading dots, empty ones left out. A list of names or extensions
         // with nothing in it ("|") is not valid
         string exts=Read(file,section,"Extensions");
         r.Exts=string.Join("|",Array.FindAll(Array.ConvertAll(exts.Split('|'),x=>x.TrimStart('.')),x=>x.Length>0));
         bool choicesOk=(match.Length==0 || match=="contains" || r.Match>0) && (kind.Length==0 || kind=="any" || r.Kind>0) &&
-                       (whole.Length==0 || whole=="0" || whole=="1") && exts.Length<=255 &&
+                       (whole.Length==0 || whole=="0" || whole=="1") && (cased.Length==0 || cased=="0" || cased=="1") && exts.Length<=255 &&
                        (r.Word.Length==0 || r.Words().Length>0) && (exts.Length==0 || r.Exts.Length>0);
         on=(enabled.Length==0 || enabled=="1") && r.Word.Length<=255 && within>=0 && before>=0 && min>=0 && max>=0 &&
            !(within>0 && before>0 && before>=within) && !(min>0 && max>0 && min>max) && folderOk && choicesOk && datesOk;

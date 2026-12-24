@@ -8,9 +8,9 @@ FileTint is under the MIT License (see `LICENSE`), except for the parts listed b
 - Source: https://github.com/material-foundation/material-color-utilities
   (`hct/Hct`, `hct/Cam16`, `hct/ViewingConditions`, `hct/HctSolver`, `utils/ColorUtils`)
 - Copyright 2021 Google LLC
-- Licence: Apache License, Version 2.0 (full text below). The original repository has no NOTICE file.
-- Changes made for FileTint: rewritten in C# and reduced to what the colour picker uses (sRGB to HCT and back, in the
-  default viewing conditions only). The fallback for colours that sRGB cannot show (keep hue and tone, lower chroma)
+- License: Apache License, Version 2.0 (full text below). The original repository has no NOTICE file.
+- Changes made for FileTint: rewritten in C# and reduced to what the color picker uses (sRGB to HCT and back, in the
+  default viewing conditions only). The fallback for colors that sRGB cannot show (keep hue and tone, lower chroma)
   is FileTint's own.
 
 ## .NET runtime and WPF
@@ -19,7 +19,7 @@ FileTint is under the MIT License (see `LICENSE`), except for the parts listed b
   runtime and the Windows Desktop runtime (WPF), version 10, and runs without a .NET install.
 - Source: https://github.com/dotnet/dotnet
 - Copyright (c) .NET Foundation and Contributors
-- Licence: MIT License (text below). The runtime's own notices for the code it includes are in
+- License: MIT License (text below). The runtime's own notices for the code it includes are in
   `DOTNET-THIRD-PARTY-NOTICES.txt`, which the build takes from the runtime package it uses
   (`THIRD-PARTY-NOTICES.TXT` of `Microsoft.NETCore.App.Runtime.win-x64`) and the setup installs beside this file.
 
@@ -53,7 +53,7 @@ SOFTWARE.
 
 - Where: inside `FileTint.dll`, which is linked with the static C++ runtime library of Visual Studio 2022 (`/MT`).
 - Copyright (c) Microsoft Corporation. All rights reserved.
-- Licence: these parts are not under the MIT License. They are "Distributable Code" under the Microsoft Software License
+- License: these parts are not under the MIT License. They are "Distributable Code" under the Microsoft Software License
   Terms of Visual Studio 2022 (https://visualstudio.microsoft.com/license-terms/), which allow distributing them in
   object code form as part of an application. If you pass on a built `FileTint.dll`, keep to those terms.
 

@@ -233,7 +233,7 @@ internal static class T {
 
     public static readonly string Conditions=S("Conditions");
     public static readonly string ConditionsNote=S("ConditionsNote");
-    public static readonly string Kind=S("Kind"), Name=S("Name"), WithExt=S("WithExt"), WithExtNote=S("WithExtNote"), Ext=S("Ext"),
+    public static readonly string Kind=S("Kind"), Name=S("Name"), WithExt=S("WithExt"), WithExtNote=S("WithExtNote"), MatchCase=S("MatchCase"), MatchCaseNote=S("MatchCaseNote"), Ext=S("Ext"),
         Date=S("Date"), Size=S("Size");
     // the condition boxes' names for screen readers
     public static readonly string KindBoxName=S("KindBoxName"), MatchBoxName=S("MatchBoxName"), DaysName=S("DaysName"), Days2Name=S("Days2Name"),
@@ -341,7 +341,7 @@ internal static class T {
         string[] words=r.Words();
         if(words.Length>0){
             string v=AnyOf(words.Select(w=>F("Quote",("text",w))).ToList());
-            parts.Add(F("SumName"+r.Match,("v",v))+(r.WithExt?S("SumWithExt"):""));
+            parts.Add(F("SumName"+r.Match,("v",v))+(r.WithExt?S("SumWithExt"):"")+(r.MatchCase?S("SumMatchCase"):""));
         }
         string[] exts=r.Exts.Split('|',StringSplitOptions.RemoveEmptyEntries);
         if(exts.Length>0)parts.Add(F("SumExt",("v",AnyOf(exts.Select(x=>"."+x).ToList()))));

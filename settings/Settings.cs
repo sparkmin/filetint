@@ -23,7 +23,7 @@ namespace FileTintSettings {
 // What the editor shows for a rule, as typed: kept per rule while it is being edited, so a value that is not valid yet
 // is still there after looking at another rule. Only valid values reach the rule's Saved state and the file.
 internal sealed class Draft {
-    public bool InFolder, UseKind, UseName, WithExt, UseExt, UseDate, UseSize, ThemeText, UseDark, DarkThemeText, ByDay, UseGradient, GradientDown;
+    public bool InFolder, UseKind, UseName, WithExt, MatchCase, UseExt, UseDate, UseSize, ThemeText, UseDark, DarkThemeText, ByDay, UseGradient, GradientDown;
     // the folder lines as typed, and those of the folders the rule skips (never changed in place: a copy of the draft
     // shares them)
     public Site[] Folders, Excluded;
@@ -656,7 +656,7 @@ public partial class MainWindow : Window {
         RuleExcludeTitle.Text=T.RuleExcludeTitle;RuleExcludeNote.Text=KeepWords(T.RuleExcludeNote);
         OddNote.Text=KeepWords(T.OddNote);OddClearLabel.Text=T.RemoveAll;
         ConditionsTitle.Text=T.Conditions;ConditionsNote.Text=KeepWords(T.ConditionsNote);
-        UseKind.Content=T.Kind;UseName.Content=T.Name;WithExt.Content=T.WithExt;WithExtNote.Text=KeepWords(T.WithExtNote);UseExt.Content=T.Ext;
+        UseKind.Content=T.Kind;UseName.Content=T.Name;WithExt.Content=T.WithExt;WithExtNote.Text=KeepWords(T.WithExtNote);MatchCase.Content=T.MatchCase;MatchCaseNote.Text=KeepWords(T.MatchCaseNote);UseExt.Content=T.Ext;
         UseDate.Content=T.Date;UseSize.Content=T.Size;
         Keyword.Label(T.Name);Keyword.Placeholder=T.NamePlaceholder;
         Extensions.Label(T.Ext);Extensions.Placeholder=T.ExtPlaceholder;
@@ -1321,7 +1321,7 @@ public partial class MainWindow : Window {
             UseGradient=s.Gradient>0,GradientDown=s.Gradient==2,EndHex=s.End.Length>0?s.End:s.Color,
             DarkEndHex=dark?(s.DarkEnd.Length>0?s.DarkEnd:s.Dark):s.End.Length>0?s.End:s.Color,
             UseKind=s.Kind>0,Kind=Math.Max(s.Kind,1)-1,UseExt=s.Exts.Length>0 && s.Kind!=2,Exts=s.Exts,ExtTyped="",ExtKept="",
-            UseName=s.Word.Length>0 || !s.Exists(),Keyword=s.Word,KeywordTyped="",KeywordKept="",Match=s.Match,WithExt=s.WithExt,
+            UseName=s.Word.Length>0 || !s.Exists(),Keyword=s.Word,KeywordTyped="",KeywordKept="",Match=s.Match,WithExt=s.WithExt,MatchCase=s.MatchCase,
             UseDate=s.Days>0 || byDay,Days=(s.Days>0?s.Days:7).ToString(),Days2=(s.DateMode==2?s.Days2:30).ToString(),
             DateMode=!byDay?s.DateMode:s.From.Length>0 && s.Until.Length>0?2:s.From.Length>0?0:1,
             UseSize=s.Size>0,SizeValue=T.InUnit(bytes,unit),SizeValue2=T.InUnit(bytes2,unit),SizeUnit=unit,SizeMode=s.SizeMode,
@@ -1330,7 +1330,7 @@ public partial class MainWindow : Window {
     Draft ReadEditor(){
         return new Draft{InFolder=OneFolder.IsChecked==true,Folders=folderList.Typed(),Excluded=skipList.Typed(),
             UseKind=UseKind.IsChecked==true,Kind=KindBox.SelectedIndex,UseExt=UseExt.IsChecked==true,Exts=string.Join("|",Extensions.Chips),ExtTyped=Extensions.Typed,ExtKept=Extensions.Kept,
-            UseName=UseName.IsChecked==true,Keyword=string.Join("|",Keyword.Chips),KeywordTyped=Keyword.Typed,KeywordKept=Keyword.Kept,Match=MatchBox.SelectedIndex,WithExt=WithExt.IsChecked==true,
+            UseName=UseName.IsChecked==true,Keyword=string.Join("|",Keyword.Chips),KeywordTyped=Keyword.Typed,KeywordKept=Keyword.Kept,Match=MatchBox.SelectedIndex,WithExt=WithExt.IsChecked==true,MatchCase=MatchCase.IsChecked==true,
             UseDate=UseDate.IsChecked==true,Days=Days.Text,Days2=Days2.Text,ByDay=ByDay.IsChecked==true,Day1=Day1.Text,Day2=Day2.Text,
             DateMode=DateMode.SelectedIndex,UseSize=UseSize.IsChecked==true,SizeValue=SizeValue.Text,SizeValue2=SizeValue2.Text,
             SizeUnit=SizeUnit.SelectedIndex,SizeMode=SizeMode.SelectedIndex,Hex=Hex.Text,ThemeText=ThemeText.IsChecked==true,TextHex=TextHex.Text,
@@ -1346,7 +1346,7 @@ public partial class MainWindow : Window {
         RuleName.Text=item.Name;CrumbName.Text=item.DisplayName;
         AllFolders.IsChecked=!d.InFolder;OneFolder.IsChecked=d.InFolder;folderList.Set(d.Folders);skipList.Set(d.Excluded);
         UseKind.IsChecked=d.UseKind;KindBox.SelectedIndex=d.Kind;
-        UseName.IsChecked=d.UseName;MatchBox.SelectedIndex=d.Match;Keyword.Set(d.Keyword.Split('|'));Keyword.Typed=d.KeywordTyped;Keyword.Kept=d.KeywordKept;WithExt.IsChecked=d.WithExt;
+        UseName.IsChecked=d.UseName;MatchBox.SelectedIndex=d.Match;Keyword.Set(d.Keyword.Split('|'));Keyword.Typed=d.KeywordTyped;Keyword.Kept=d.KeywordKept;WithExt.IsChecked=d.WithExt;MatchCase.IsChecked=d.MatchCase;
         UseExt.IsChecked=d.UseExt;Extensions.Set(d.Exts.Split('|'));Extensions.Typed=d.ExtTyped;Extensions.Kept=d.ExtKept;
         UseDate.IsChecked=d.UseDate;Days.Text=d.Days;Days2.Text=d.Days2;ByDay.IsChecked=d.ByDay;ByCount.IsChecked=!d.ByDay;Day1.Text=d.Day1;Day2.Text=d.Day2;
         DateMode.SelectedIndex=d.DateMode;
@@ -1365,7 +1365,7 @@ public partial class MainWindow : Window {
         };
         foreach(TextBox box in new[]{Days,Days2,Day1,Day2,SizeValue,SizeValue2})box.TextChanged+=delegate{Edited();};
         foreach(ChipField field in new[]{Keyword,Extensions})field.Changed+=delegate{Edited();};
-        foreach(ToggleButton box in new ToggleButton[]{OneFolder,UseName,WithExt,UseExt,UseDate,UseSize,ThemeText,UseDark,DarkThemeText,UseGradient}){box.Checked+=delegate{Edited();};box.Unchecked+=delegate{Edited();};}
+        foreach(ToggleButton box in new ToggleButton[]{OneFolder,UseName,WithExt,MatchCase,UseExt,UseDate,UseSize,ThemeText,UseDark,DarkThemeText,UseGradient}){box.Checked+=delegate{Edited();};box.Unchecked+=delegate{Edited();};}
         GradientAcross.Checked+=delegate{Edited();};GradientDown.Checked+=delegate{Edited();};
         // a number of days or days of the month: the list below says "within" or "from", and so on, and keeps its choice
         void DateKindChanged(){
@@ -1457,7 +1457,7 @@ public partial class MainWindow : Window {
     Rule Current(){
         var r=new Rule{Word=UseName.IsChecked==true?string.Join("|",Keyword.Names()):"",Color=Hex.Text.ToUpperInvariant(),Text=TextColorValue(),Dark=DarkValue(),DarkText=DarkTextValue(),
                      Gradient=GradientValue(),End=EndValue(current.Saved.End),DarkEnd=DarkEndValue(current.Saved.DarkEnd)};
-        if(r.Word.Length>0){r.Match=MatchBox.SelectedIndex;r.WithExt=WithExt.IsChecked==true;}
+        if(r.Word.Length>0){r.Match=MatchBox.SelectedIndex;r.WithExt=WithExt.IsChecked==true;r.MatchCase=MatchCase.IsChecked==true;}
         if(UseKind.IsChecked==true)r.Kind=KindBox.SelectedIndex+1;
         if(UseExt.IsChecked==true && !FoldersChosen())r.Exts=string.Join("|",Extensions.Names());
         if(OneFolder.IsChecked==true){var p=folderList.Sites();r.Folder=p[0].Folder;r.Subfolders=p[0].Subfolders;r.More=p.Skip(1).ToArray();}
@@ -1506,7 +1506,7 @@ public partial class MainWindow : Window {
         string colorError=ColorError();
         bool valid=validRule && colorError.Length==0;
         KindBox.IsEnabled=kindOn;
-        MatchBox.IsEnabled=Keyword.IsEnabled=WithExt.IsEnabled=nameOn;
+        MatchBox.IsEnabled=Keyword.IsEnabled=WithExt.IsEnabled=MatchCase.IsEnabled=nameOn;
         UseExt.IsEnabled=!foldersOnly;Extensions.IsEnabled=extOn;
         Days.IsEnabled=Days2.IsEnabled=DateMode.IsEnabled=Day1Box.IsEnabled=Day2Box.IsEnabled=ByCount.IsEnabled=ByDay.IsEnabled=dateOn;
         SizeValue.IsEnabled=SizeValue2.IsEnabled=SizeUnit.IsEnabled=SizeMode.IsEnabled=sizeOn;
@@ -1955,9 +1955,9 @@ public partial class MainWindow : Window {
     }
     // As File Explorer's helper picks a rule for a row (its ruleFor): the enabled, valid rules, the one with the longest
     // folder the item is in first (stable; a rule for several folders counts with that one), the first whose every
-    // condition meets the item; the rules for every folder not in an excluded folder. Names: letter case counts,
-    // compared with the name without its extension unless the rule says with; extensions: letter case does not count;
-    // days of 24 hours; size only for files. The name read is the item's file name (File Explorer may show another).
+    // condition meets the item; the rules for every folder not in an excluded folder. Names and extensions: letter case
+    // does not count, except in the names of a rule that matches it; names are compared with the name without its
+    // extension unless the rule says with; days of 24 hours; size only for files. The name read is the item's file name (File Explorer may show another).
     // null: none, or not known. order: the enabled, valid rules with each of their folders, longest first, and each
     // rule's extensions and names; skip: the excluded folders (NoteRules).
     string RuleFor(ItemEntry e,List<(RuleItem,Site,string[],string[])> order,List<Site> skip){
@@ -1974,7 +1974,8 @@ public partial class MainWindow : Window {
             if(s.Kind>0 && (s.Kind==2)!=e.IsFolder)continue;
             if(s.Exts.Length>0 && !exts.Any(x=>string.Equals(x,ext,StringComparison.OrdinalIgnoreCase)))continue;
             string text=s.WithExt?name:stem;
-            if(s.Word.Length>0 && !words.Any(w=>s.Match==0?text.Contains(w,StringComparison.Ordinal):s.Match==1?text.StartsWith(w,StringComparison.Ordinal):text==w))continue;
+            var letters=s.MatchCase?StringComparison.Ordinal:StringComparison.OrdinalIgnoreCase;
+            if(s.Word.Length>0 && !words.Any(w=>s.Match==0?text.Contains(w,letters):s.Match==1?text.StartsWith(w,letters):text.Equals(w,letters)))continue;
             if(s.Days>0){
                 bool meets=s.DateMode==0?Recent(s.Days):s.DateMode==1?!Recent(s.Days):Recent(s.Days2) && !Recent(s.Days);
                 if(!meets)continue;

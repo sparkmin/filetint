@@ -1,122 +1,165 @@
 # FileTint
 
+**Give the files and folders you look for a color in Windows 11 File Explorer.**
+
 https://github.com/user-attachments/assets/91bb1bb3-d8c6-4cbf-8543-bb55835a0fbf
 
-FileTint colours the rows of matching files and folders in Windows File Explorer. The video is drawn; this is a real File
-Explorer window with three rules:
+FileTint paints whole rows in File Explorer, so the items that matter stand out in a long list. Shift+right-click
+one file and pick a color, or make a rule such as "names that contain *invoice* are yellow" and let it paint new files
+too.
+
+### [Download FileTint for Windows 11](https://github.com/sparkmin/filetint/releases/latest/download/FileTint-Setup.exe)
+
+Windows 11 on an x64 PC · English, Korean and Japanese · Free and open source (MIT) · [Release notes](https://github.com/sparkmin/filetint/releases/latest)
+
+> [!NOTE]
+> FileTint is new. It is not code-signed yet, and outside its automatic tests it has been used on one PC so far.
+> Please read [Before you install](#before-you-install).
+
+The video is drawn. This is a real File Explorer window with three rules:
 
 ![File Explorer on Windows 11 showing a project folder: .claude is orange, .env is pink, AGENTS.md and CLAUDE.md are yellow](docs/explorer.png)
 
-<sub>Screenshot of File Explorer in Microsoft Windows 11. Used with permission from Microsoft.</sub>
+<sub>Screenshots of File Explorer on this page: Microsoft Windows 11. Used with permission from Microsoft.</sub>
 
-## What it does
+You can also paint with any other color or a gradient of two, and pick the text color. These rows are drawn:
 
-- You make rules. A rule matches an item when every condition you turned on matches.
-  - Type: files only or folders only
-  - Name: contains, starts with or is one of the names you list, with or without the extension
-  - Extension: one of the extensions you list
-  - Date modified: within N days, more than N days ago or between two such ages, or on or after, on or before, or
-    between dates you pick
-  - Size: at least, at most, or between two sizes
-- A rule applies to all folders or to the folders you list (up to 20, each with or without its subfolders), and it can
-  skip folders (up to 20). Rules for all folders also leave out the folders on a shared exclusion list (up to 50).
-- You can also paint single files and folders directly. In File Explorer, Shift+right-click them (or use "Show more
-  options") and choose FileTint. That menu paints one or several selected items, sets an item not to be painted by
-  the rules, starts a rule from an item's name or for a folder, excludes a folder from the rules for all folders, and
-  opens the rule that paints an item. An item painted directly keeps its colour when it is renamed or moved within its
-  drive (not on network locations or FAT and exFAT drives). The settings app lists these items too.
-- Which colour an item gets: its direct colour first, then rules for an inner folder before rules for the folders
-  around it, and in one folder the rule higher in the list. You order the rules by dragging them or from their menu. A
-  rule can be turned off without deleting it.
-- In the settings app, the rule or directly painted item you deleted last comes back with Undo on the bar that appears,
-  or with Ctrl+Z, until that bar closes.
-- The row gets the background colour you chose, or a horizontal or vertical gradient between two colours, and, if you
-  want, a text colour. A rule can have other colours for the dark theme. The settings app warns when the text would be
-  hard to read and offers readable text colours.
-- By default there can be 100 rules and 500 items painted directly. You can raise these limits (up to 1,000 and 5,000)
-  under the rule list; higher limits can make File Explorer pause briefly when rules change and when a window opens.
-- It works in the Details, Icons, List, Tiles and Content views, in both the light and the dark theme.
-- The rules are saved in `%LOCALAPPDATA%\FileTint\rules.ini` as you change them, and Explorer windows that are already
-  open pick them up right away. A rule with an invalid condition is not saved: File Explorer keeps its last valid
-  version until you fix it.
+<p>
+<img src="docs/colors-solid.png" width="396" alt="Six rows in one color each: Invoices yellow, Family photos pink, Travel plan.docx light blue, Recipes orange, Demo.mp4 purple with white text, Contract.pdf pale blue with blue text">
+<img src="docs/colors-gradient.png" width="396" alt="Six rows in two colors each: Garden white to green, Night sky.jpg blue to purple with white text, Summer 2026 yellow to pink, Novel draft.docx light blue to lilac, Budget.xlsx pale yellow to orange from top to bottom, Backup navy to teal with light blue text">
+</p>
 
-## Layout
+## What you can do with it
 
-| Folder | Contents |
+| When you want to | Paint |
 |---|---|
-| `settings/` | The settings app: the window where you set the rules and pick colours (WPF, .NET 10). It follows the Windows theme and, unless you pick a language with its globe button, the Windows display language. Its languages are those in `strings/` (English, Korean and Japanese for now); any other display language shows English. |
-| `explorer/` | The Explorer helper DLL. It loads into File Explorer as a Browser Helper Object (BHO), colours the rows and adds FileTint to the right-click menu (C++). The menu follows the Windows display language; `strings.ps1` builds its words into the DLL from `strings/`. |
-| `setup/` | `FileTint-Setup.exe`, which installs and removes FileTint. It carries the DLL, the settings app and the words of each language inside it. |
-| `strings/` | Each language's words for the settings app, the Explorer menu and the setup, one file per language (`en.json`, `ko.json`, `ja.json`). A new file named by a language's two- or three-letter code, with at least `LanguageName`, adds that language to all three; texts it lacks show in English. Every build first checks the files (`check.ps1`) and stops on an error. |
-| `docs/` | Design notes (colour picker, rule conditions) with screenshots |
+| Find the files that matter in a code project | `.env` pink, `AGENTS.md` and `CLAUDE.md` yellow, the `.claude` folder orange, as in the File Explorer window above |
+| See what you worked on this week | Documents modified in the last 7 days |
+| Clean up your Downloads folder | Files of 1 GB or more, in that folder only |
+| Spot every invoice | Names that contain "invoice", in all folders |
+| Keep one folder in sight | That folder, with Shift+right-click |
 
-## Building
+## Install
 
-- Settings app: you need the .NET 10 SDK. Run `powershell -ExecutionPolicy Bypass -File settings\build.ps1` to get
-  `settings\FileTint.Settings.exe`, one self-contained file of about 60 MB that carries the .NET runtime, so the PC it
-  runs on needs no .NET install. The runtime's own notices come out beside it (`DOTNET-THIRD-PARTY-NOTICES.txt`).
-  - `settings\NuGet.config` lists no package source, so the build never downloads anything. It needs the win-x64
-    runtime packs (`Microsoft.NETCore.App.Runtime.win-x64`, `Microsoft.WindowsDesktop.App.Runtime.win-x64`) of your
-    SDK's .NET version in the local NuGet package cache. If the build reports them missing, delete that file to let it
-    download them from nuget.org.
-- Helper DLL: you need Visual Studio 2022, or its Build Tools, with the C++ x64 tools.
-  Run `explorer\build.cmd` to get `explorer\FileTint.dll`.
-- Setup: build the two above first, then run `powershell -ExecutionPolicy Bypass -File setup\build.ps1` to get
-  `setup\FileTint-Setup.exe`.
+1. [Download `FileTint-Setup.exe`](https://github.com/sparkmin/filetint/releases/latest/download/FileTint-Setup.exe)
+   (about 60 MB) and run it.
+2. Allow it to make changes, then choose **Install**.
+3. Open a new File Explorer window. Windows that were already open need to be closed and opened again.
 
-## Installing and removing
+You don't need to install .NET or anything else.
 
-- FileTint needs Windows 11 (build 22000 or later) on an x64 PC. The setup checks this first and installs nothing on any
-  other PC.
-- Run `FileTint-Setup.exe` and allow it to make changes (it needs administrator rights, because File Explorer reads
-  its helpers from the machine-wide part of the registry). It installs into `C:\Program Files\FileTint`, adds
-  the settings app to the Start menu ("FileTint Settings" in English) and an entry to the Windows app list. New File
-  Explorer windows are coloured from then on.
-- FileTint is not code-signed yet.
-  - When you run the setup, Windows may show "Windows protected your PC". If you trust the file you downloaded, choose
-    "More info", then "Run anyway".
-  - Smart App Control, when it is on, blocks unsigned apps. FileTint is likely not to work on such a PC for now.
-- To remove FileTint, use Settings > Apps > Installed apps > FileTint > Uninstall. You can also delete your rules
-  there.
-- File Explorer keeps the helper loaded once a folder window has used it. When you update or remove FileTint while
-  that is so, you choose between finishing later (the default) and restarting File Explorer right away.
-  - Removing: new windows stay plain at once, open windows lose their colours at your next sign-in, and the files are
-    deleted when the PC restarts.
-  - Updating: the new helper waits beside the old one and takes its place when the PC restarts. Loading it earlier
-    would put two copies of the helper into the same File Explorer process.
-- Unattended use: `FileTint-Setup.exe /quiet` installs, `FileTint-Setup.exe /uninstall /quiet` removes. Add
-  `/restart-explorer` to restart File Explorer instead of finishing later, `/remove-rules` to delete the rules on
-  removal, and `/log:<path>` to choose the log file (by default a new `%TEMP%\FileTint-Setup-<random>.log` each time).
-  The exit code is 0 when done, 3010 when something finishes at the next sign-in or restart, 1 on an error and 2 when
-  the PC cannot run FileTint.
-- The setup window follows the Windows display language, in the languages of `strings/` (English, Korean and Japanese
-  for now; English for any other). `/lang:<code>`, such as `/lang:ja`, chooses one.
+### Before you install
 
-## Status and cautions
+- **Your files stay as they are.** FileTint draws the color in File Explorer and keeps your rules in a file of its own.
+  It doesn't change your files, and it doesn't connect to the internet.
+- **Windows may warn you.** FileTint is not code-signed yet, so you may see "Windows protected your PC". If you
+  downloaded the file from this page and trust it, choose **More info**, then **Run anyway**. On a PC with Smart App
+  Control turned on, FileTint is likely not to work for now.
+- **It asks for administrator rights.** File Explorer reads its add-ons from a part of the registry shared by everyone
+  on the PC, and only an administrator can write there.
+- **It runs inside File Explorer**, and a Windows update can stop the coloring. See
+  [Known limitations](#known-limitations).
 
-- FileTint is still in development. Its automatic tests, setup included, run inside Windows Sandbox on Windows 11;
-  outside it, it has been installed and used on one Windows 11 PC so far.
-- The helper DLL runs inside File Explorer and relies on functions (`dui70.dll`) and memory layouts that Windows does
-  not document.
-  - A Windows update that changes them can stop the colouring.
-  - The DLL checks itself so as not to colour the wrong files. When a check fails for a file list, that list stays
-    plain and the next one is checked again. When a read of Explorer's memory that the colouring depends on fails, the
-    DLL turns itself off until File Explorer restarts. When only the functions for text colours are missing, rows get
-    their background only.
-- Diagnostic log: off by default. To turn it on, add a string value `LogFolder` under
-  `HKEY_CURRENT_USER\Software\FileTint` that names an existing folder, then restart File Explorer. The helper then
-  writes `command.log` and `timeline.csv` there. Delete the value to turn it off again. Removing FileTint with "Also
-  delete my rules" deletes this setting too.
-- The software comes with no warranty of any kind (see `LICENSE`).
+## Quick start
 
-## Licence
+### Paint one file or folder
 
-- FileTint is under the MIT License (`LICENSE`).
-- The HCT colour maths in the settings app is ported from Google's Material Color Utilities and stays under the
-  Apache License 2.0 (`THIRD-PARTY-NOTICES.md`).
-- The built settings app carries the .NET runtime and WPF, which are under the MIT License, and the built helper DLL
-  carries parts of the Microsoft Visual C++ runtime, which are under Microsoft's terms (`THIRD-PARTY-NOTICES.md`).
-- If you distribute built binaries, include `LICENSE`, `THIRD-PARTY-NOTICES.md` and `DOTNET-THIRD-PARTY-NOTICES.txt`
-  with them. The setup carries all three and installs them.
-- Microsoft, OneDrive and Windows are trademarks of the Microsoft group of companies. FileTint is an independent
-  project and is not affiliated with or endorsed by Microsoft.
+1. In File Explorer, hold **Shift** and right-click the item.
+2. Choose **FileTint** > **Paint another color**, then a color.
+
+The row changes right away. To take the color off, open the same menu and choose **Remove the direct color**.
+
+![File Explorer with the right-click menu open on Budget 2027.xlsx: FileTint, Paint another color, and a list of six colors](docs/menu.png)
+
+### Make a rule
+
+This one paints every file and folder with "invoice" in its name:
+
+1. Open **FileTint Settings** from the Start menu and choose **Add rule**.
+2. Type `invoice` and press **Enter**. Capital letters don't matter unless you turn on **Match case**.
+3. Under **Color**, pick another color if you don't want yellow.
+
+There is no Save button. Changes are saved as you make them, and open File Explorer windows follow right away.
+
+![FileTint Settings with one rule, whose name condition contains "invoice"](docs/settings.png)
+
+## Features
+
+- **Conditions.** Match by type (file or folder), name, extension, date modified and size. An item must meet every
+  condition you turn on.
+- **Places.** A rule can apply everywhere or only in folders you choose, with or without their subfolders, and it can
+  skip folders.
+- **Colors.** Pick any background color, a gradient between two colors, and a text color. A rule can use other colors
+  in the dark theme. FileTint warns you when text would be hard to read.
+- **Single items.** Paint one or several selected items directly, or keep an item from being painted by the rules.
+- **Order.** When more than one color fits, an item's direct color comes first, then rules for the innermost folder. In
+  the same folder, the rule higher in the list wins. Drag rules to reorder them, or switch one off without deleting it.
+  **Undo** or Ctrl+Z brings back the rule you just deleted.
+
+It works in the Details, List, Tiles, Content and Icons views, in the light and the dark theme.
+
+<details>
+<summary>Limits</summary>
+
+- You can have 100 rules and 500 directly painted items. **Change limits** under the rule list raises this to 1,000 and
+  5,000, but high limits can make File Explorer pause briefly.
+- A rule can list up to 20 folders and skip up to 20. The list of folders that "All folders" rules leave out holds 50.
+- A rule with a mistake in it is not saved. File Explorer keeps its last working version until you fix it.
+
+</details>
+
+## Questions
+
+**I installed it, but nothing is colored.**
+Close your File Explorer windows and open them again. Then check in FileTint Settings that the rule is switched on and
+says "Applied in File Explorer". If there is still no color, a Windows update may have changed something FileTint relies
+on. Please [open an issue](https://github.com/sparkmin/filetint/issues).
+
+**I don't see FileTint when I right-click.**
+Hold Shift while you right-click. To have it without Shift, turn on **Show more options** in Windows under
+**Settings > Personalization > Context menu**; FileTint is then under that entry.
+
+**Does an item keep its color when I rename or move it?**
+A directly painted item does, as long as it stays on the same drive. On network locations and on FAT or exFAT drives
+(many USB sticks), renaming or moving it removes the color.
+
+**Will other people see my colors?**
+No. The colors are not part of the files. They show only on your PC, in your Windows account.
+
+**Where are my rules?**
+In `%LOCALAPPDATA%\FileTint\rules.ini`. Copy that file to back them up.
+
+## Update or uninstall
+
+- **Update:** download the new setup and run it. Your rules stay.
+- **Uninstall:** go to **Settings > Apps > Installed apps > FileTint > Uninstall**. Your rules stay on the PC unless you
+  select **Also delete my rules**.
+
+File Explorer may still be using FileTint at that moment. The setup then lets you choose:
+
+| | Finish later (default) | Restart File Explorer now |
+|---|---|---|
+| **Update** | The new version takes over when the PC restarts | It takes over at once; open File Explorer windows close |
+| **Uninstall** | Open windows may stay colored until you next sign in | Colors go away at once; open File Explorer windows close |
+
+## Known limitations
+
+- FileTint relies on functions and memory layouts inside File Explorer that Microsoft does not document. **A Windows
+  update can stop the coloring.** FileTint checks itself so as not to color the wrong files: when a check fails, the list
+  stays plain, and after some failures FileTint turns itself off until File Explorer restarts.
+- It is still in development. Its automatic tests run only in Windows Sandbox on Windows 11.
+- It comes with no warranty of any kind (see [LICENSE](LICENSE)).
+
+## For developers
+
+[Development notes](docs/development.md) cover the project layout, building from source, unattended setup, the
+diagnostic log and how to add a language.
+
+## License
+
+FileTint is under the [MIT License](LICENSE). Parts from others, such as Google's Material Color Utilities (Apache
+License 2.0), the .NET runtime and the Visual C++ runtime, keep their own terms, listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+Microsoft, OneDrive and Windows are trademarks of the Microsoft group of companies. FileTint is an independent project
+and is not affiliated with or endorsed by Microsoft.

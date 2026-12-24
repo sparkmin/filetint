@@ -44,6 +44,7 @@ struct GlobalRule {
     std::vector<std::wstring> words; // the names; any one of them meets the name condition
     int match = 0;                   // Match: 0 the name contains a word (absent), 1 starts with it (start), 2 is it (exact)
     bool withExtension = false;      // WithExtension: 1 compares the name with its extension rather than without
+    bool matchCase = false;          // MatchCase: 1 tells capital letters from small ones in names (absent or 0: it does not)
     std::vector<std::wstring> extensions; // Extensions: without the dot, joined by '|'; any one, letter case aside
     int kind = 0;                    // Kind: 0 files and folders (absent), 1 files only (file), 2 folders only (folder)
     DWORD color = 0;
@@ -294,15 +295,15 @@ static GlobalRule readRule(const wchar_t* section,const Profile& file){
         if(result.darkColor && file.get(section,L"DarkEndColor",darkEnd,10) && !(result.darkEnd=hexColour(darkEnd)))return {};
         result.vertical=gradient==1;
     }
-    // Match start or exact (absent: contains), Kind file or folder (absent: both), WithExtension 0 or 1, Extensions at
-    // most 255 characters. A rule from before WithExtension has none: it compares the extension too when a name has a
-    // dot (".pdf"), as such a rule matched the names shown with their extension.
+    // Match start or exact (absent: contains), Kind file or folder (absent: both), WithExtension 0 or 1, MatchCase 0 or 1
+    // (absent: 0), Extensions at most 255 characters. A rule from before WithExtension has none: it compares the
+    // extension too when a name has a dot (".pdf"), as such a rule matched the names shown with their extension.
     bool dotted=std::any_of(result.words.begin(),result.words.end(),[](const std::wstring& w){return w.find(L'.')!=std::wstring::npos;});
     int match=choiceKey(section,L"Match",{L"contains",L"start",L"exact"},0,file),kind=choiceKey(section,L"Kind",{L"any",L"file",L"folder"},0,file);
-    int whole=choiceKey(section,L"WithExtension",{L"0",L"1"},dotted,file);
+    int whole=choiceKey(section,L"WithExtension",{L"0",L"1"},dotted,file),cased=choiceKey(section,L"MatchCase",{L"0",L"1"},0,file);
     wchar_t extensions[258]{};
-    if(match<0 || kind<0 || whole<0 || file.get(section,L"Extensions",extensions,258)>255)return {};
-    result.match=match;result.kind=kind;result.withExtension=whole==1;
+    if(match<0 || kind<0 || whole<0 || cased<0 || file.get(section,L"Extensions",extensions,258)>255)return {};
+    result.match=match;result.kind=kind;result.withExtension=whole==1;result.matchCase=cased==1;
     // extensions without their leading dots (".PDF" is pdf); a list of names or extensions with nothing in it ("|") is
     // malformed
     for(auto& e:parts(extensions)){e.erase(0,e.find_first_not_of(L'.'));if(!e.empty())result.extensions.push_back(e);}
@@ -474,9 +475,9 @@ static void logRule(const char* what){
         std::wstring extensions;for(auto& e:rule.extensions)extensions+=(extensions.empty()?L"":L"|")+e;
         std::wstring skipped; // ", not in "D:\a" and its subfolders, "D:\b" only"
         for(auto& s:rule.excluded)skipped+=(skipped.empty()?L", not in \"":L", \"")+s.first+(s.second?L"\" and its subfolders":L"\" only");
-        logtext("%s %zu: keyword \"%s\" (%zu name(s), %s, %s), kind %s, extensions \"%s\", modified within %d / before %d days, size min %llu / max %llu, colour %08lx, text colour %08lx (0 = theme), folder \"%s\"%s%s, dark colour %08lx, dark text colour %08lx, modified from %d until %d, gradient end %08lx / dark %08lx%s",
+        logtext("%s %zu: keyword \"%s\" (%zu name(s), %s, %s%s), kind %s, extensions \"%s\", modified within %d / before %d days, size min %llu / max %llu, colour %08lx, text colour %08lx (0 = theme), folder \"%s\"%s%s, dark colour %08lx, dark text colour %08lx, modified from %d until %d, gradient end %08lx / dark %08lx%s",
                 what,i+1,utf8(rule.keyword.c_str()).c_str(),rule.words.size(),rule.match==0?"contains":rule.match==1?"starts with":"is",
-                rule.withExtension?"with the extension":"without the extension",rule.kind==0?"any":rule.kind==1?"files":"folders",
+                rule.withExtension?"with the extension":"without the extension",rule.matchCase?", match case":"",rule.kind==0?"any":rule.kind==1?"files":"folders",
                 utf8(extensions.c_str()).c_str(),rule.withinDays,rule.beforeDays,rule.minSize,rule.maxSize,rule.color,rule.text,
                 utf8(rule.folder.c_str()).c_str(),rule.none?(rule.subfolders?" and its subfolders, excluded: paints nothing":" only, excluded: paints nothing"):
                 rule.folder.empty()?" (every folder)":rule.subfolders?" and its subfolders":" only",utf8(skipped.c_str()).c_str(),rule.darkColor,rule.darkText,rule.fromDay,rule.untilDay,
@@ -1135,19 +1136,21 @@ static bool buildIndex() try{
     QueryPerformanceCounter(&leave);++indexBuilds;indexTicks+=leave.QuadPart-enter.QuadPart;
     return true;
 }catch(...){itemIndex.clear();indexedCount=-1;itemAt.clear();return false;}
-// The name condition on a text: no names, or the text contains, starts with or is one of them (letter case counts).
-static bool wordMeets(int match,const std::wstring& w,const std::wstring& text){
-    return match==0?text.find(w)!=std::wstring::npos:match==1?text.compare(0,w.size(),w)==0:text==w;
+// The name condition on a text: no names, or the text contains, starts with or is one of them, letter case aside unless
+// the rule matches it.
+static bool wordMeets(int match,bool matchCase,const std::wstring& w,const std::wstring& text){
+    if(match==2)return matchCase?text==w:sameText(text,w);
+    return FindStringOrdinal(match?FIND_STARTSWITH:FIND_FROMSTART,text.c_str(),static_cast<int>(text.size()),w.c_str(),static_cast<int>(w.size()),!matchCase)>=0;
 }
 static bool wordsMeet(const GlobalRule& rule,const std::wstring& text){
     if(rule.words.empty())return true;
-    for(auto& w:rule.words)if(wordMeets(rule.match,w,text))return true;
+    for(auto& w:rule.words)if(wordMeets(rule.match,rule.matchCase,w,text))return true;
     return false;
 }
 // Whether a rule comparing the name without its extension can meet a row named this: that name begins the row's name.
 static bool mayMeet(const GlobalRule& rule,const std::wstring& name){
     if(rule.words.empty() || rule.withExtension)return true;
-    for(auto& w:rule.words)if(rule.match==0?name.find(w)!=std::wstring::npos:name.compare(0,w.size(),w)==0)return true;
+    for(auto& w:rule.words)if(wordMeets(rule.match?1:0,rule.matchCase,w,name))return true;
     return false;
 }
 // What the item tells about a row's name. A row shows a file's name with its extension or without, as Explorer's
@@ -1192,12 +1195,12 @@ static int shownMeets(const GlobalRule& rule,const std::wstring& name){
     const std::wstring base=part?name.substr(0,dot):name;
     for(auto& w:rule.words){
         if(rule.withExtension){
-            if(rule.match<2 && wordMeets(rule.match,w,name)){named=1;break;}
-            if(rule.match==0 || (w.size()>=name.size() && !w.compare(0,name.size(),name)))named=-1;
+            if(rule.match<2 && wordMeets(rule.match,rule.matchCase,w,name)){named=1;break;}
+            if(rule.match==0 || wordMeets(1,rule.matchCase,name,w))named=-1;
             continue;
         }
         // contains or starts with: what the shorter name meets, the longer one meets too; "is" holds for one at most
-        const bool inName=wordMeets(rule.match,w,name),inBase=wordMeets(rule.match,w,base);
+        const bool inName=wordMeets(rule.match,rule.matchCase,w,name),inBase=wordMeets(rule.match,rule.matchCase,w,base);
         if(inBase && (rule.match<2 || !part)){named=1;break;}
         if(inName || inBase)named=-1;
     }
