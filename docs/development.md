@@ -79,5 +79,6 @@ The helper relies on functions in `dui70.dll` and on memory layouts that Windows
 ## Diagnostic log
 
 The log is off by default. To turn it on, add a string value `LogFolder` under `HKEY_CURRENT_USER\Software\FileTint` that
-names an existing folder, then restart File Explorer. The helper then writes `command.log` and `timeline.csv` there. Delete
-the value to turn it off again. Removing FileTint with **Also delete my rules** deletes this setting too.
+names an existing folder, then restart File Explorer. The helper then writes `command.log` and `timeline.csv` there. To turn
+it off again, delete the value and restart File Explorer. Removing FileTint with **Also delete my rules** deletes this
+setting too.

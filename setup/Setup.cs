@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Security.Principal;
@@ -146,6 +147,8 @@ internal static class Native {
     [DllImport("kernel32",SetLastError=true)] static extern bool IsWow64Process2(IntPtr process,out ushort processMachine,out ushort nativeMachine);
     [DllImport("kernel32")] static extern IntPtr GetCurrentProcess();
     [DllImport("user32",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls,string title);
+    [DllImport("kernel32")] public static extern bool SetDefaultDllDirectories(int flags);
+    public const int System32Only=0x800;
     [DllImport("shell32")] static extern void SHChangeNotify(int eventId,uint flags,IntPtr item1,IntPtr item2);
     [DllImport("wtsapi32",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool WTSQuerySessionInformation(IntPtr server,int session,int infoClass,out IntPtr buffer,out int bytes);
     [DllImport("wtsapi32")] static extern void WTSFreeMemory(IntPtr memory);
@@ -512,8 +515,16 @@ internal interface IShellLinkW {
 }
 
 internal static class Program {
+    // Windows looks for a DLL in the program's own folder first. This runs with administrator rights from the download
+    // folder, where anyone's dwmapi.dll could wait, so from here on only System32 counts. Run is a method of its own
+    // because compiling it already loads WPF.
     [STAThread]
     static int Main(string[] args){
+        Native.SetDefaultDllDirectories(Native.System32Only);
+        return Run(args);
+    }
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static int Run(string[] args){
         var a=new List<string>();
         foreach(string s in args){
             if(s.StartsWith("/log:",StringComparison.OrdinalIgnoreCase))Log.Path=s.Substring(5);
