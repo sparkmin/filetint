@@ -112,7 +112,7 @@
     <DockPanel x:Name="LeftPane" Margin="24,16,16,16">
       <!-- the title, the view choice beside it, and "Add rule": on a second line when the list is too narrow for one -->
       <Grid x:Name="ListHead" DockPanel.Dock="Top">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <TextBlock x:Name="ListTitle" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
         <Border x:Name="ViewChoice" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
@@ -122,12 +122,16 @@
           </StackPanel>
         </Border>
         <!-- the language of the app's text: a menu of it (MainWindow.PickLanguage) -->
-        <Border x:Name="LanguageChoice" Grid.Column="2" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Center" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+        <Border x:Name="LanguageChoice" Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
           <Button x:Name="LanguageButton" Style="{StaticResource Plain}" Width="32" Height="26" MinWidth="0" MinHeight="0" Padding="0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.AutomationId="LanguageButton"><TextBlock Text="&#xE774;" Style="{StaticResource Icon}"/></Button>
+        </Border>
+        <!-- FileTint's version and where new ones are (AboutPopup) -->
+        <Border x:Name="AboutChoice" Grid.Column="3" HorizontalAlignment="Left" Margin="8,0,0,0" VerticalAlignment="Center" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+          <Button x:Name="AboutButton" Style="{StaticResource Plain}" Width="32" Height="26" MinWidth="0" MinHeight="0" Padding="0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.AutomationId="AboutButton"><TextBlock Text="&#xE946;" Style="{StaticResource Icon}"/></Button>
         </Border>
         <!-- under the title, "Paint directly" goes on a line of its own when the list is too narrow for both buttons: each
              button keeps 8 right and below, which the panel's margin takes back (WrapHead) -->
-        <WrapPanel x:Name="AddButtons" Grid.Column="3" HorizontalAlignment="Right" Margin="0,0,-8,-8">
+        <WrapPanel x:Name="AddButtons" Grid.Column="4" HorizontalAlignment="Right" Margin="0,0,-8,-8">
           <Button x:Name="AddButton" Style="{DynamicResource AccentButtonStyle}" Height="32" Padding="12,0" Margin="0,0,8,8">
             <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0"/><TextBlock x:Name="AddLabel" VerticalAlignment="Center"/></StackPanel>
           </Button>
@@ -801,9 +805,12 @@
             <Button x:Name="AddFirst" Style="{DynamicResource AccentButtonStyle}" HorizontalAlignment="Left" Height="32" Padding="12,0">
               <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,8,0"/><TextBlock x:Name="AddFirstLabel" VerticalAlignment="Center"/></StackPanel>
             </Button>
-            <!-- the globe button when the list with its own is not shown (a narrow window, Settings.Layout) -->
+            <!-- the globe and info buttons when the list with its own is not shown (a narrow window, Settings.Layout) -->
             <Border x:Name="FirstLanguageChoice" Margin="8,0,0,0" VerticalAlignment="Center" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Visibility="Collapsed">
               <Button x:Name="FirstLanguageButton" Style="{StaticResource Plain}" Width="30" Height="30" MinWidth="0" MinHeight="0" Padding="0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.AutomationId="LanguageButtonHidden"><TextBlock Text="&#xE774;" Style="{StaticResource Icon}"/></Button>
+            </Border>
+            <Border x:Name="FirstAboutChoice" Margin="8,0,0,0" VerticalAlignment="Center" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Visibility="Collapsed">
+              <Button x:Name="FirstAboutButton" Style="{StaticResource Plain}" Width="30" Height="30" MinWidth="0" MinHeight="0" Padding="0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.AutomationId="AboutButtonHidden"><TextBlock Text="&#xE946;" Style="{StaticResource Icon}"/></Button>
             </Border>
           </StackPanel>
         </StackPanel>
@@ -826,5 +833,19 @@
         </ControlTemplate>
       </GridSplitter.Template>
     </GridSplitter>
+
+    <!-- under the info button: the version, and the page of the releases on GitHub, which opens in the browser (the app
+         itself does not connect to the internet) -->
+    <Popup x:Name="AboutPopup" Placement="Bottom" VerticalOffset="4" StaysOpen="False" AllowsTransparency="True">
+      <Border Padding="16,12" CornerRadius="8" BorderThickness="1" Background="{DynamicResource FlyoutBackground}" BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}">
+        <StackPanel>
+          <TextBlock x:Name="AboutVersion" FontWeight="SemiBold" Margin="0,0,0,6" AutomationProperties.AutomationId="AboutVersion"/>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock VerticalAlignment="Center"><Hyperlink x:Name="NewVersions" AutomationProperties.AutomationId="NewVersions"><Run x:Name="NewVersionsLabel"/></Hyperlink></TextBlock>
+            <TextBlock Text="&#xE8A7;" Style="{StaticResource Icon}" FontSize="14" Margin="6,0,0,0" Foreground="{Binding Foreground, ElementName=NewVersions}"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Popup>
   </Grid>
 </Window>

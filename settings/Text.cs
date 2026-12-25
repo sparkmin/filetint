@@ -74,6 +74,8 @@ internal static class T {
     // the globe button beside the list's title, and its menu's first line: Windows' language, named in itself
     public static readonly string LanguageButton=S("LanguageButton");
     public static string FollowWindows(){return F("FollowWindows",("name",NameOf(Windows)));}
+    // the info button beside the globe, the link under the version it shows, and what is said, over the address, when no browser opens
+    public static readonly string AboutFileTint=S("AboutFileTint"), NewVersions=S("NewVersions"), NoBrowser=S("NoBrowser");
     public static readonly string Scope=S("Scope");
     // the caption while no rule has a folder: the list has no folder lines then
     public static readonly string Order=S("Order");

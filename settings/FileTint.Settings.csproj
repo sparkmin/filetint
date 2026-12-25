@@ -7,6 +7,8 @@
     <AssemblyName>FileTint.Settings</AssemblyName>
     <RootNamespace>FileTintSettings</RootNamespace>
     <ApplicationIcon>FileTint.ico</ApplicationIcon>
+    <!-- the version the info button shows; the same as Product.Version in Setup.cs, which the setup's build.ps1 checks -->
+    <Version>0.1.1</Version>
     <Nullable>disable</Nullable>
     <!-- ThemeMode (Windows 11 look that follows the light or dark theme) is marked experimental -->
     <NoWarn>WPF0001</NoWarn>

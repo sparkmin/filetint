@@ -13,6 +13,8 @@ param(
 $ErrorActionPreference='Stop'
 foreach($f in $Dll,$Settings,$License,$Notices,$DotnetNotices,$Icon,$Strings){if(!(Test-Path $f)){throw "Missing $f"}}
 & (Join-Path $Strings 'check.ps1') -Strings $Strings
+$v=(Get-Item $Settings).VersionInfo;$v="$($v.FileMajorPart).$($v.FileMinorPart).$($v.FileBuildPart)"
+if(-not (Select-String -Path (Join-Path $PSScriptRoot 'Setup.cs') -SimpleMatch "string Version=`"$v`";" -Quiet)){throw "The settings app says version $v (its .csproj), Setup.cs another"}
 $words=@(Get-ChildItem (Join-Path $Strings '*.json') | ForEach-Object {"/resource:$($_.FullName),Strings.$($_.Name)"})
 $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 Push-Location $PSScriptRoot

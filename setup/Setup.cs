@@ -24,8 +24,8 @@ using Microsoft.Win32.SafeHandles;
 [assembly: AssemblyProduct("FileTint")]
 [assembly: AssemblyCompany("FileTint contributors")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 FileTint contributors")]
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.1.1.0")]
+[assembly: AssemblyFileVersion("0.1.1.0")]
 
 // FileTint Setup installs FileTint for every user of this PC and removes it again. The Explorer helper DLL, the
 // settings app and the licence files travel inside this exe as resources. It registers the DLL as a Browser Helper
@@ -40,7 +40,7 @@ using Microsoft.Win32.SafeHandles;
 //   /restart-explorer  /remove-rules  /log:<path>  /lang:<code> (a language there are words for, such as en or ko,
 //                                           instead of the Windows display language)
 internal static class Product {
-    public const string Version="0.1.0";
+    public const string Version="0.1.1";
     public const string Clsid="{DB8575E6-4BA4-4121-B1AE-324F867923A1}";
     public const string ClsidKey=@"Software\Classes\CLSID\"+Clsid;
     public const string BhoKey=@"Software\Microsoft\Windows\CurrentVersion\Explorer\Browser Helper Objects\"+Clsid;

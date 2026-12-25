@@ -578,10 +578,15 @@ public partial class MainWindow : Window {
         Layout();
     }
     // "Add rule" and "Paint directly" go under the title when the list is too narrow for the title, the view buttons, the
-    // globe button and them on one line (the buttons' width less the last one's 8 on the right)
+    // globe and info buttons and them on one line (the buttons' width less the last one's 8 on the right). In the
+    // narrowest list, a long title (German's) leaves 4 rather than 8 before the globe and info buttons
     void WrapHead(){
-        bool wrap=ListHead.ActualWidth<ListTitle.ActualWidth+ViewChoice.Margin.Left+ViewChoice.ActualWidth+LanguageChoice.Margin.Left+LanguageChoice.ActualWidth+12+AddButtons.ActualWidth-8;
-        Grid.SetRow(AddButtons,wrap?1:0);Grid.SetColumn(AddButtons,wrap?0:3);Grid.SetColumnSpan(AddButtons,wrap?4:1);
+        // the info button is as wide as the globe; its own width says less when the column it is in is too narrow for it
+        double head=ListTitle.ActualWidth+ViewChoice.Margin.Left+ViewChoice.ActualWidth+2*LanguageChoice.ActualWidth;
+        double gap=ListHead.ActualWidth<head+16?4:8;
+        LanguageChoice.Margin=AboutChoice.Margin=new Thickness(gap,0,0,0);
+        bool wrap=ListHead.ActualWidth<head+2*gap+12+AddButtons.ActualWidth-8;
+        Grid.SetRow(AddButtons,wrap?1:0);Grid.SetColumn(AddButtons,wrap?0:4);Grid.SetColumnSpan(AddButtons,wrap?5:1);
         AddButtons.HorizontalAlignment=wrap?HorizontalAlignment.Left:HorizontalAlignment.Right;
         AddButtons.Margin=new Thickness(0,wrap?8:0,-8,-8);
     }
@@ -637,6 +642,18 @@ public partial class MainWindow : Window {
         OpenMenuSettings.Click+=delegate{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:personalization-contextmenu"){UseShellExecute=true});};
         ChangeLimits.Click+=delegate{EditLimits();};
         LanguageButton.Click+=delegate{PickLanguage(LanguageButton);};FirstLanguageButton.Click+=delegate{PickLanguage(FirstLanguageButton);};
+        // a click on the button while the popup is open closes it (as any click outside it does), and does not reach the
+        // button, which would open it again
+        foreach(var b in new[]{AboutButton,FirstAboutButton})b.Click+=delegate{AboutPopup.PlacementTarget=b;AboutPopup.IsOpen=true;b.IsHitTestVisible=false;};
+        AboutPopup.Closed+=delegate{Dispatcher.BeginInvoke(new Action(()=>AboutButton.IsHitTestVisible=FirstAboutButton.IsHitTestVisible=!AboutPopup.IsOpen),DispatcherPriority.Input);};
+        SizeChanged+=delegate{AboutPopup.IsOpen=false;};LocationChanged+=delegate{AboutPopup.IsOpen=false;}; // it would stay where it was
+        AboutPopup.Opened+=delegate{Keyboard.Focus(NewVersions);};
+        AboutPopup.Child.PreviewKeyDown+=(s,e)=>{if(e.Key==Key.Escape){AboutPopup.IsOpen=false;AboutPopup.PlacementTarget.Focus();e.Handled=true;}};
+        NewVersions.Click+=delegate{
+            AboutPopup.IsOpen=false;string url="https://github.com/sparkmin/filetint/releases/latest";
+            try{System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url){UseShellExecute=true});}
+            catch(Win32Exception){MessageWindow.Tell(this,T.NewVersions,T.NoBrowser+"\n\n"+url);} // no browser, or one this PC does not allow
+        };
         ShowEntry(rows.FirstOrDefault(r=>!(r is FolderRow)),false);
         Refresh();LookUp();
         if(args.Length>0)Loaded+=delegate{HandleArgs(args);};
@@ -646,6 +663,9 @@ public partial class MainWindow : Window {
         if(T.Font!=null)FontFamily=new FontFamily(T.Font);
         Resources["PreviewFont"]=new FontFamily(T.PreviewFont);
         foreach(var b in new[]{LanguageButton,FirstLanguageButton}){AutomationProperties.SetName(b,T.LanguageButton);b.ToolTip=T.LanguageButton;}
+        foreach(var b in new[]{AboutButton,FirstAboutButton}){AutomationProperties.SetName(b,T.AboutFileTint);b.ToolTip=T.AboutFileTint;}
+        AboutVersion.Text="FileTint "+typeof(MainWindow).Assembly.GetName().Version.ToString(3);NewVersionsLabel.Text=T.NewVersions;
+        AutomationProperties.SetHelpText(NewVersions,AboutVersion.Text); // the link gets the focus, not the version: a screen reader can say it with the link
         Title=T.Title;ListTitle.Text=T.Rules;AddLabel.Text=AddFirstLabel.Text=T.Add;
         AutomationProperties.SetName(AddButton,T.Add);AutomationProperties.SetName(AddFirst,T.Add);MenuHint.Text=KeepWords(T.MenuHint);
         UndoButton.Content=T.Undo;UndoButton.ToolTip=T.Undo+" (Ctrl+Z)";AutomationProperties.SetName(CloseUndo,T.Close);
@@ -794,11 +814,13 @@ public partial class MainWindow : Window {
         AddButton.Visibility=AddMore.Visibility=ViewChoice.Visibility=LimitsLine.Visibility=first?Visibility.Collapsed:Visibility.Visible;
         AutomationProperties.SetAutomationId(AddButton,first?"AddHidden":"Add");
         AutomationProperties.SetAutomationId(AddFirst,first?"Add":"AddFirstHidden");
-        // the list (and its globe button) not shown: the globe beside "Add rule", which then carries the id
+        // the list (and its globe and info buttons) not shown: those beside "Add rule", which then carry the ids
         bool firstGlobe=empty && !list;
-        FirstLanguageChoice.Visibility=firstGlobe?Visibility.Visible:Visibility.Collapsed;
+        FirstLanguageChoice.Visibility=FirstAboutChoice.Visibility=firstGlobe?Visibility.Visible:Visibility.Collapsed;
         AutomationProperties.SetAutomationId(FirstLanguageButton,firstGlobe?"LanguageButton":"LanguageButtonHidden");
         AutomationProperties.SetAutomationId(LanguageButton,firstGlobe?"LanguageButtonHidden":"LanguageButton");
+        AutomationProperties.SetAutomationId(FirstAboutButton,firstGlobe?"AboutButton":"AboutButtonHidden");
+        AutomationProperties.SetAutomationId(AboutButton,firstGlobe?"AboutButtonHidden":"AboutButton");
         ShowView(narrow,tooNarrow,list && !empty);
         StackColors();
     }
