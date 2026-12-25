@@ -10,7 +10,7 @@ For people who build FileTint, install it on many PCs or look into a problem. To
 | `settings/` | The settings app (WPF, .NET 10). It follows the Windows theme and, unless you pick a language with its globe button, the Windows display language. |
 | `explorer/` | The File Explorer helper DLL (C++). It loads into File Explorer as a Browser Helper Object (BHO), colors the rows and adds FileTint to the right-click menu. The menu follows the Windows display language; `strings.ps1` builds its words into the DLL from `strings/`. |
 | `setup/` | `FileTint-Setup.exe`, which installs and removes FileTint. It carries the DLL, the settings app and the words of each language inside it. |
-| `strings/` | The words of the settings app, the menu and the setup, one file per language (`en.json`, `ko.json`, `ja.json`). |
+| `strings/` | The words of the settings app, the menu and the setup, one file per language (`en.json`, `de.json`, `ja.json` and so on). |
 | `docs/` | These notes, and design notes on the [color picker](color-guidance-design.md) and [rule conditions](rule-conditions-design.md) |
 
 ## Building
@@ -35,7 +35,8 @@ them. The setup carries all three and installs them.
 
 Add a file to `strings/` named by the language's two- or three-letter code, with at least `LanguageName` in it. That adds
 the language to the settings app, the menu and the setup. Texts it lacks show in English, and so does any display
-language without a file. Every build first checks the files (`check.ps1`) and stops on an error.
+language without a file. A Windows in Traditional Chinese shows English too, because `zh.json` is in Simplified
+Chinese. Every build first checks the files (`check.ps1`) and stops on an error.
 
 ## Unattended setup
 

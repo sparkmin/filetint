@@ -18,7 +18,7 @@
     <!-- the screen is in the languages of ..\strings\*.json (en;ja;ko from en.json, ja.json, ko.json): other languages'
          framework strings are left out -->
     <!-- unescaped: a property function's result comes escaped, its ; not a list's -->
-    <SatelliteResourceLanguages>$([MSBuild]::Unescape($([System.Text.RegularExpressions.Regex]::Replace($([System.String]::Join(';',$([System.IO.Directory]::GetFiles('$(MSBuildThisFileDirectory)..\strings','*.json')))),'[^;]*[\\/]([^\\/;]+)\.json','$1'))))</SatelliteResourceLanguages>
+    <SatelliteResourceLanguages>$([MSBuild]::Unescape($([System.Text.RegularExpressions.Regex]::Replace($([System.String]::Join(';',$([System.IO.Directory]::GetFiles('$(MSBuildThisFileDirectory)..\strings','*.json')))),'[^;]*[\\/]([^\\/;]+)\.json','$1'))));pt-BR;zh-Hans</SatelliteResourceLanguages>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
   <!-- the screen text of each language, inside the app, read by T (Text.cs); build.ps1 checks it first -->

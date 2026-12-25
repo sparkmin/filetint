@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
 using System.Security.Principal;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -83,11 +84,16 @@ internal static class Product {
 }
 
 // The words in the Windows display language, from strings\<code>.json, which travel inside this exe as
-// Strings.<code>.json (build.ps1); English when there is no file for the language, and for a text its file lacks
+// Strings.<code>.json (build.ps1); English when there is no file for the language, and for a text its file lacks. A
+// Windows in Traditional Chinese gets English: zh.json is in Simplified.
 internal static class Text {
     // the languages there are words for
     static readonly string[] Languages=Array.ConvertAll(Array.FindAll(Assembly.GetExecutingAssembly().GetManifestResourceNames(),n=>n.StartsWith("Strings.") && n.EndsWith(".json")),n=>n.Substring(8,n.Length-13));
-    public static string Language=Pick(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+    public static string Language=WindowsLanguage();
+    static string WindowsLanguage(){
+        for(CultureInfo c=CultureInfo.CurrentUICulture;c.Name.Length>0;c=c.Parent)if(c.Name=="zh-Hant")return "en";
+        return Pick(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+    }
     // a language there are words for as it is, anything else en
     public static string Pick(string code){ return Array.IndexOf(Languages,code)>=0?code:"en"; }
     static readonly object gate=new object();
@@ -430,18 +436,14 @@ internal sealed class Engine {
     }
 
     static void Shortcut(string path){
-        Type t=Type.GetTypeFromProgID("WScript.Shell");
-        object shell=Activator.CreateInstance(t);
+        var link=(IShellLinkW)new ShellLink();
         try{
-            object link=t.InvokeMember("CreateShortcut",BindingFlags.InvokeMethod,null,shell,new object[]{path});
-            try{
-                Type lt=link.GetType();
-                lt.InvokeMember("TargetPath",BindingFlags.SetProperty,null,link,new object[]{Product.SettingsPath});
-                lt.InvokeMember("WorkingDirectory",BindingFlags.SetProperty,null,link,new object[]{Product.Dir});
-                lt.InvokeMember("Description",BindingFlags.SetProperty,null,link,new object[]{Text.T("Setup.ShortcutDescription")});
-                lt.InvokeMember("Save",BindingFlags.InvokeMethod,null,link,null);
-            }finally{Marshal.FinalReleaseComObject(link);}
-        }finally{Marshal.FinalReleaseComObject(shell);}
+            if(File.Exists(path))((IPersistFile)link).Load(path,0); // FileTint's from before: what the user added to it (a hotkey) stays
+            link.SetPath(Product.SettingsPath);
+            link.SetWorkingDirectory(Product.Dir);
+            link.SetDescription(Text.T("Setup.ShortcutDescription"));
+            ((IPersistFile)link).Save(path,true);
+        }finally{Marshal.FinalReleaseComObject(link);}
         Log.Line("created "+path);
     }
     // the shortcut an install noted (a .lnk in the Start menu's folder, spelled out in full; a path that is not valid is
@@ -470,21 +472,43 @@ internal sealed class Engine {
     }
     // FileTint's: it opens the settings app where FileTint installs it. One that cannot be read counts as someone else's
     internal static bool OurShortcut(string path){
-        object shell=null,link=null;
+        IShellLinkW link=null;
         try{
-            Type t=Type.GetTypeFromProgID("WScript.Shell",true);
-            shell=Activator.CreateInstance(t);
-            link=t.InvokeMember("CreateShortcut",BindingFlags.InvokeMethod,null,shell,new object[]{path});
-            string target=link.GetType().InvokeMember("TargetPath",BindingFlags.GetProperty,null,link,null) as string;
-            return String.Equals(target,Product.SettingsPath,StringComparison.OrdinalIgnoreCase);
+            link=(IShellLinkW)new ShellLink();
+            ((IPersistFile)link).Load(path,0);
+            var target=new StringBuilder(1024);
+            link.GetPath(target,target.Capacity,IntPtr.Zero,0);
+            return String.Equals(target.ToString(),Product.SettingsPath,StringComparison.OrdinalIgnoreCase);
         }catch(Exception e){
-            Log.Line("could not read "+path+": "+(e is TargetInvocationException && e.InnerException!=null?e.InnerException.Message:e.Message));
+            Log.Line("could not read "+path+": "+e.Message);
             return false;
-        }finally{
-            if(link!=null)Marshal.FinalReleaseComObject(link);
-            if(shell!=null)Marshal.FinalReleaseComObject(shell);
-        }
+        }finally{if(link!=null)Marshal.FinalReleaseComObject(link);}
     }
+}
+
+// Windows' shortcut object, by its Unicode interface. Not WScript.Shell: that one puts a shortcut's name in the system's
+// code page, so a name with letters the page lacks fails (Chinese on a system set to English) or is written with others.
+[ComImport,Guid("00021401-0000-0000-C000-000000000046")] internal class ShellLink {}
+[ComImport,Guid("000214F9-0000-0000-C000-000000000046"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+internal interface IShellLinkW {
+    void GetPath([Out,MarshalAs(UnmanagedType.LPWStr)] StringBuilder file,int max,IntPtr data,uint flags);
+    void GetIDList(out IntPtr list);
+    void SetIDList(IntPtr list);
+    void GetDescription([Out,MarshalAs(UnmanagedType.LPWStr)] StringBuilder text,int max);
+    void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string text);
+    void GetWorkingDirectory([Out,MarshalAs(UnmanagedType.LPWStr)] StringBuilder dir,int max);
+    void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string dir);
+    void GetArguments([Out,MarshalAs(UnmanagedType.LPWStr)] StringBuilder arguments,int max);
+    void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string arguments);
+    void GetHotkey(out short key);
+    void SetHotkey(short key);
+    void GetShowCmd(out int show);
+    void SetShowCmd(int show);
+    void GetIconLocation([Out,MarshalAs(UnmanagedType.LPWStr)] StringBuilder file,int max,out int index);
+    void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string file,int index);
+    void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path,uint reserved);
+    void Resolve(IntPtr window,uint flags);
+    void SetPath([MarshalAs(UnmanagedType.LPWStr)] string file);
 }
 
 internal static class Program {

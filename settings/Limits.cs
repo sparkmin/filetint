@@ -93,12 +93,13 @@ internal sealed class LimitsWindow : Window {
         bool itemsOk=Take(itemsBox,itemsNote,Math.Max(itemsNow(),itemsThere),RulesFile.TopItems,out items);
         save.IsEnabled=rulesOk && itemsOk;
     }
-    // The number typed in a field (digits, with or without a comma before each three from the right), or why it cannot
-    // be the limit: said under the field, which is outlined in red, and given to screen readers as the field's help text.
+    // The number typed in a field (digits, with or without a comma, or another language's point, space or apostrophe,
+    // before each three from the right), or why it cannot be the limit: said under the field, which is outlined in red,
+    // and given to screen readers as the field's help text.
     static bool Take(TextBox box,TextBlock note,int now,int top,out int value){
         string error=null,text=box.Text.Trim();
         value=0;
-        if(!Regex.IsMatch(text,@"\A([0-9]+|[0-9]{1,3}(,[0-9]{3})+)\z") || !int.TryParse(text.Replace(",",""),NumberStyles.None,CultureInfo.InvariantCulture,out value))error=T.LimitNumber;
+        if(!Regex.IsMatch(text,@"\A([0-9]+|[0-9]{1,3}([,. \u00A0\u202F'’][0-9]{3})+)\z") || !int.TryParse(Regex.Replace(text,"[^0-9]",""),NumberStyles.None,CultureInfo.InvariantCulture,out value))error=T.LimitNumber;
         else if(value<Math.Max(now,1))error=now>0?T.LimitBelow(now):T.LimitLeast;
         else if(value>top)error=T.LimitAbove(top);
         note.Text=MainWindow.KeepWords(error??T.LimitNow(now,top));

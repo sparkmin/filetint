@@ -657,7 +657,7 @@ public partial class MainWindow : Window {
         OddNote.Text=KeepWords(T.OddNote);OddClearLabel.Text=T.RemoveAll;
         ConditionsTitle.Text=T.Conditions;ConditionsNote.Text=KeepWords(T.ConditionsNote);
         UseKind.Content=T.Kind;UseName.Content=T.Name;WithExt.Content=T.WithExt;WithExtNote.Text=KeepWords(T.WithExtNote);MatchCase.Content=T.MatchCase;MatchCaseNote.Text=KeepWords(T.MatchCaseNote);UseExt.Content=T.Ext;
-        UseDate.Content=T.Date;UseSize.Content=T.Size;
+        UseDate.Content=new TextBlock{Text=T.Date,TextWrapping=TextWrapping.Wrap};AutomationProperties.SetName(UseDate,T.Date);UseSize.Content=T.Size; // "Fecha de modificación" takes two lines
         Keyword.Label(T.Name);Keyword.Placeholder=T.NamePlaceholder;
         Extensions.Label(T.Ext);Extensions.Placeholder=T.ExtPlaceholder;
         // an extension is kept without its leading dots and in small letters, and shown with one dot
@@ -808,6 +808,10 @@ public partial class MainWindow : Window {
     void StackColors(){
         bool stack=RightPane.ActualWidth>0 && RightPane.ActualWidth<T.Fit(672,688,672);
         Grid.SetRow(FieldColumn,stack?1:0);Grid.SetColumn(FieldColumn,stack?0:1);
+        // under the picker, the fields are as wide as their longest text, at most the card: a longer one takes more lines
+        var columns=((Grid)FieldColumn.Parent).ColumnDefinitions;
+        columns[stack?0:1].Width=new GridLength(1,GridUnitType.Star);columns[stack?1:0].Width=GridLength.Auto;
+        FieldColumn.HorizontalAlignment=stack?HorizontalAlignment.Left:HorizontalAlignment.Stretch;
         PickerColumn.Margin=stack?new Thickness(0,0,0,24):new Thickness(0,0,28,0);
     }
 
@@ -2303,8 +2307,8 @@ internal static class Program {
     // calendar in its ways too (no "오후" in Japanese). The menus and tool tips, which do not take a window's font, are told
     // the language the text is in when it has its XmlLanguage (Japanese: kanji in Japanese forms there too).
     static void UseLanguage(){
-        if(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName!=T.Language)
-            System.Globalization.CultureInfo.DefaultThreadCurrentUICulture=System.Globalization.CultureInfo.CurrentUICulture=new System.Globalization.CultureInfo(T.Language);
+        // with its country: the framework's Portuguese is only pt-BR, and its Chinese is found from zh-CN, not from zh
+        System.Globalization.CultureInfo.DefaultThreadCurrentUICulture=System.Globalization.CultureInfo.CurrentUICulture=System.Globalization.CultureInfo.CreateSpecificCulture(T.Language);
         if(T.Picked.Length>0 && System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName!=T.Language)
             System.Globalization.CultureInfo.DefaultThreadCurrentCulture=System.Globalization.CultureInfo.CurrentCulture=System.Globalization.CultureInfo.CreateSpecificCulture(T.Language);
         if(T.XmlLanguage!=null)FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),new FrameworkPropertyMetadata(System.Windows.Markup.XmlLanguage.GetLanguage(T.XmlLanguage)));

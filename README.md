@@ -10,7 +10,7 @@ too.
 
 ### [Download FileTint for Windows 11](https://github.com/sparkmin/filetint/releases/latest/download/FileTint-Setup.exe)
 
-Windows 11 on an x64 PC · English, Korean and Japanese · Free and open source (MIT) · [Release notes](https://github.com/sparkmin/filetint/releases/latest)
+Windows 11 on an x64 PC · English, Chinese (Simplified), French, German, Japanese, Korean, Portuguese (Brazil) and Spanish · Free and open source (MIT) · [Release notes](https://github.com/sparkmin/filetint/releases/latest)
 
 > [!NOTE]
 > FileTint is new. It is not code-signed yet, and outside its automatic tests it has been used on one PC so far.

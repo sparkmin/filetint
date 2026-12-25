@@ -2720,17 +2720,19 @@ const CLSID MenuClsid={0xc22c7fc2,0xe8d7,0x44dd,{0xb5,0x90,0xf9,0x7d,0x8d,0x9e,0
 // the menu's languages (menuLanguages, English first) and their words (menuWords), which build.cmd makes from
 // strings\<language>.json
 #include "menu-strings.h"
-// Windows' display language when the menu has words for it, else English. Language (a language's code, such as ko) in
-// HKEY_CURRENT_USER\Software\FileTint, as LogFolder a value for the tests only, decides instead when the menu has words
-// for it. Not the settings app's choice: File Explorer draws the menu with Windows' font, which on a Windows in another
-// language can lack some of the language's letters.
+// Windows' display language when the menu has words for it, else English (also for Traditional Chinese: zh.json is in
+// Simplified). Language (a language's code, such as ko) in HKEY_CURRENT_USER\Software\FileTint, as LogFolder a value for
+// the tests only, decides instead when the menu has words for it. Not the settings app's choice: File Explorer draws the
+// menu with Windows' font, which on a Windows in another language can lack some of the language's letters.
 using Lang=size_t; // the language's place in menuLanguages
 static Lang menuLanguage(){
     auto find=[](const wchar_t* code){Lang l=0;while(l<std::size(menuLanguages) && _wcsicmp(code,menuLanguages[l]))++l;return l;};
     wchar_t value[16]{};DWORD size=sizeof value;
     if(SHRegGetValueW(HKEY_CURRENT_USER,L"Software\\FileTint",L"Language",SRRF_RT_REG_SZ,nullptr,value,&size)==ERROR_SUCCESS && find(value)<std::size(menuLanguages))return find(value);
+    const LANGID ui=GetUserDefaultUILanguage();
+    if(PRIMARYLANGID(ui)==LANG_CHINESE && SUBLANGID(ui)!=SUBLANG_CHINESE_SIMPLIFIED && SUBLANGID(ui)!=SUBLANG_CHINESE_SINGAPORE)return 0;
     wchar_t shown[16]{};
-    if(GetLocaleInfoW(MAKELCID(GetUserDefaultUILanguage(),SORT_DEFAULT),LOCALE_SISO639LANGNAME,shown,16) && find(shown)<std::size(menuLanguages))return find(shown);
+    if(GetLocaleInfoW(MAKELCID(ui,SORT_DEFAULT),LOCALE_SISO639LANGNAME,shown,16) && find(shown)<std::size(menuLanguages))return find(shown);
     return 0;
 }
 // the words in the menu's language, each {name} in them replaced by the value given for it
@@ -2903,7 +2905,8 @@ static HRESULT CALLBACK breakAtSpaces(HWND dialog,UINT event,WPARAM,LPARAM,LONG_
 static void showError(HWND owner,int tooMany,Lang lang,bool excluding=false){
     const std::wstring main=say(lang,excluding?Phrase::CouldNotChange:Phrase::CouldNotPaint);
     std::wstring most=std::to_wstring(tooMany);
-    for(int at=static_cast<int>(most.size())-3;at>0;at-=3)most.insert(at,L",");
+    wchar_t comma[4]=L",";GetLocaleInfoEx(LOCALE_NAME_USER_DEFAULT,LOCALE_STHOUSAND,comma,4); // Windows' own: 5.000 in German
+    for(int at=static_cast<int>(most.size())-3;at>0;at-=3)most.insert(at,comma);
     const std::wstring content=say(lang,tooMany && excluding?Phrase::ExcludedFull:tooMany?Phrase::ItemsFull:Phrase::WriteFailed,{{L"most",most}});
     if(tooMany)logtext("menu: error shown, over %d %s",tooMany,excluding?"excluded folders":"items");else logtext("menu: error shown, rules.ini not read or written");
     // TaskDialogIndirect is in version 6 of comctl32 only, which File Explorer loads

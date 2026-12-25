@@ -10,7 +10,7 @@ namespace FileTintSettings {
 // Screen text, from strings\<language>.json (the words of File Explorer's menu and the installer too) inside the app. The
 // language is the one picked with the globe button beside the list's title (HKEY_CURRENT_USER\Software\FileTint
 // SettingsLanguage), or with none picked Windows' display language when there is text for it, else English. A text a
-// language lacks is said in English.
+// language lacks is said in English. A Windows in Traditional Chinese gets English: zh.json is in Simplified.
 internal static class T {
     // the languages there is text for, in the order the globe button's menu lists them: English, Korean and Japanese, then
     // any other by its code
@@ -20,9 +20,14 @@ internal static class T {
         .OrderBy(c=>Array.IndexOf(First,c) is int i && i>=0?i:First.Length).ThenBy(c=>c,StringComparer.Ordinal).ToArray();
     // Windows' display language (as there is text for it), the one picked ("" for none, or for one there is no text for),
     // and the one shown
-    public static readonly string Windows=Languages.Contains(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)?CultureInfo.CurrentUICulture.TwoLetterISOLanguageName:"en";
+    public static readonly string Windows=WindowsLanguage();
     public static readonly string Picked=SavedLanguage(),Language=Picked.Length>0?Picked:Windows;
     public static readonly bool Ko=Language=="ko";
+    static string WindowsLanguage(){
+        for(var c=CultureInfo.CurrentUICulture;c.Name.Length>0;c=c.Parent)if(c.Name=="zh-Hant")return "en";
+        string code=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return Languages.Contains(code)?code:"en";
+    }
     static string SavedLanguage(){
         using(var key=Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\FileTint")){
             string code=key?.GetValue("SettingsLanguage") as string;

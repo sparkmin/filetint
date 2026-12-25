@@ -8,7 +8,7 @@
   colored row. The four screenshots were taken again on 2026-12-24 and show the English settings app of that day
   (see "Later changes"), not the first build.
 - Later changes (state on 2026-12-18):
-  - The settings app is now WPF on .NET 10, in English, Korean and Japanese. The picker is the same ring and square
+  - The settings app is now WPF on .NET 10, in eight languages. The picker is the same ring and square
     with the HSV/HCT switch. It edits whichever color is selected: the row background, the text color, or, with a
     gradient, the end color; each also for the dark theme when "Use different colors" is on.
   - On 2026-12-16 a line above the ring started to name the color being edited ("Editing", its swatch, then for

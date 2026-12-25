@@ -32,7 +32,7 @@ work with the current app.
     still reads a file with only `[Global]` as one rule). A rule can apply to chosen folders (`Folder`, `Folder2`, ...
     with `Subfolders`, `Subfolders2`, ...) and skip folders (`ExcludeFolder1`, ...). Items painted directly are
     `[Item1]`, `[Item2]`, ...
-  - The settings app is now WPF on .NET 10, follows the Windows theme, and is in English, Korean and Japanese.
+  - The settings app is now WPF on .NET 10, follows the Windows theme, and is in eight languages.
   - Section 2 describes the DLL as it was first built; the comments in `explorer/command.cpp` describe it now.
 
 ### What the Windows Sandbox tests showed (2026-12-01)
