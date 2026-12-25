@@ -1,6 +1,6 @@
 # FileTint
 
-**Give the files and folders you look for a color in Windows 11 File Explorer.**
+**Color-code files and folders in Windows 11 File Explorer.**
 
 https://github.com/user-attachments/assets/91bb1bb3-d8c6-4cbf-8543-bb55835a0fbf
 
@@ -57,8 +57,12 @@ You don't need to install .NET or anything else.
   Control turned on, FileTint is likely not to work for now.
 - **It asks for administrator rights.** File Explorer reads its add-ons from a part of the registry shared by everyone
   on the PC, and only an administrator can write there.
-- **It runs inside File Explorer**, and a Windows update can stop the coloring. See
-  [Known limitations](#known-limitations).
+- **It has been tested on two versions of Windows 11:** 24H2 (build 26100), by automatic tests in Windows Sandbox, and
+  26H2 (build 26300), in use on one PC. Other versions may work, but they are untested. To see yours, press
+  **Windows+R**, type `winver` and press **Enter**.
+- **It runs inside File Explorer**, so a fault in FileTint could slow File Explorer down or make it close. You can
+  remove FileTint from Windows Settings without opening a File Explorer window. A Windows update can also stop
+  the coloring. See [Questions](#questions) and [Known limitations](#known-limitations).
 
 ## Quick start
 
@@ -96,7 +100,8 @@ There is no Save button. Changes are saved as you make them, and open File Explo
   the same folder, the rule higher in the list wins. Drag rules to reorder them, or switch one off without deleting it.
   **Undo** or Ctrl+Z brings back the rule you just deleted.
 
-It works in the Details, List, Tiles, Content and Icons views, in the light and the dark theme.
+It works in the Details, List, Tiles, Content and Icons views, in the light and the dark theme. Colors show only in File
+Explorer windows, not on the desktop or in the Open and Save windows of other programs.
 
 <details>
 <summary>Limits</summary>
@@ -114,6 +119,11 @@ It works in the Details, List, Tiles, Content and Icons views, in the light and 
 Close your File Explorer windows and open them again. Then check in FileTint Settings that the rule is switched on and
 says "Applied in File Explorer". If there is still no color, a Windows update may have changed something FileTint relies
 on. Please [open an issue](https://github.com/sparkmin/filetint/issues).
+
+**File Explorer has become slow or keeps closing. What can I do?**
+Remove FileTint and see if that helps. Press **Windows+I**, go to **Apps > Installed apps > FileTint > Uninstall**, and
+choose **Restart File Explorer now** if the setup offers it. Your rules stay on the PC, so you can install FileTint again
+later. If removing it helped, please [open an issue](https://github.com/sparkmin/filetint/issues) with your Windows build.
 
 **I don't see FileTint when I right-click.**
 Hold Shift while you right-click. To have it without Shift, turn on **Show more options** in Windows under
